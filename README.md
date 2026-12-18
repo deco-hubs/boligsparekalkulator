@@ -12,7 +12,8 @@ En kalkulator for elever i videregående som viser hvor lenge det tar å spare 1
 4. **Transport** – sykkel, buss eller egen bil, og ferie.
 5. **Fritid** – mobil, trening, uteliv og gaver.
 6. **Bolig** – velg område i Stavanger-regionen (eller Oslo og Bergen til sammenligning) og boligtype, eller skriv inn din egen pris.
-7. **Resultat** – se hvor lenge du må spare, hvor gammel du er når du kan kjøpe, og hvilke endringer som får deg raskere i mål.
+7. **Resultat** – se hvor lenge du må spare, hvor gammel du er når du kan kjøpe, og hvilke endringer som får deg raskere i mål. Her ser du også månedsbudsjettet ditt og hvor mye som blir igjen til sparing.
+8. **BSU** – se hvor mye raskere du når målet hvis du sparer i BSU (boligsparing for ungdom), også hvis du begynner mens du går på skolen.
 
 ## Om tallene
 
