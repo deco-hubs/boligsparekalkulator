@@ -11,10 +11,11 @@ En kalkulator for elever i videregående som viser hvor lenge det tar å spare 1
 3. **Mat** – mat, hygiene og klær.
 4. **Transport** – sykkel, buss eller egen bil.
 5. **Fritid** – mobil, strømming, trening og uteliv.
-6. **Annet** – ferie, hobbyer, dyr og gaver, med eksempler du kan legge til.
-7. **Bolig** – velg område i Stavanger-regionen (eller Oslo og Bergen til sammenligning) og boligtype.
-8. **Resultat** – se når du kan kjøpe, endre tallene live med glidebrytere, prøv tiltak, og se en tidslinje over når du kan kjøpe ulike boliger med ulike sparebeløp.
-9. **BSU** – velg når du begynner å spare i BSU, og se hvor mye tidligere du kan kjøpe.
+6. **Annet** – hobbyer, dyr og gaver, med eksempler du kan legge til.
+7. **Reiser** – helgetur til London, Syden, førerkort, bruktbil og mer, med illustrasjoner. Se hvor mye senere du kan kjøpe bolig.
+8. **Bolig** – velg område i Stavanger-regionen (eller Oslo og Bergen til sammenligning) og boligtype.
+9. **Resultat** – se når du kan kjøpe, endre tallene live med glidebrytere, prøv tiltak, og se en tidslinje over når du kan kjøpe ulike boliger med ulike sparebeløp.
+10. **BSU** – velg når du begynner å spare i BSU, og se hvor mye tidligere du kan kjøpe.
 
 ## Om tallene
 
