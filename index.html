@@ -436,6 +436,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
   <p><strong>Utgiftene</strong> bygger på SIFOs referansebudsjett for 2026 (OsloMet), som for en voksen som bor alene regner ca. 12 600 til 12 900 kr i måneden til forbruk, uten bolig og strøm. Husleiene bygger på SSBs leiemarkedsundersøkelse for Stavanger (ca. 11 400 kr for 2 rom i 2025) og annonsepriser, som er høyere. Bussbilletten er Kolumbus' 30-dagersbillett for voksne i én sone (903 kr fra januar 2026). Studielånet betales over 20 år med Lånekassens flytende rente fra januar 2026 (4,784 %). Gjennomsnittlig studiegjeld etter fullført utdanning var ca. 457 000 kr i 2024.</p>
   <p><strong>Reiser og kjøp.</strong> Prisene er omtrentlige per person, basert på pakkereisepriser, flypriser og hotellpriser i 2026, Statens vegvesens gebyrer og trafikkskolepriser for førerkort, FINNs snittpris for solgte bruktbiler og Apples norske pris for iPhone 17. Engangskjøp trekkes fra sparepengene, og reiser hvert år regnes om til en utgift per måned.</p>
   <p><strong>Boligen.</strong> Boligprisene er omtrentlige kvadratmeterpriser for brukte boliger. Egenkapitalkravet er 10 % av kjøpesummen, og banken kan som hovedregel låne deg maks fem ganger årslønnen, inkludert studielånet (boliglånsforskriften). BSU: inntil 27 500 kr i året, maks 300 000 kr, 10 % skattefradrag.</p>
+  <p><strong>Personvern.</strong> Ingenting du skriver inn blir lagret eller sendt noe sted. Tallene finnes bare i nettleseren mens siden er åpen, og alt forsvinner når du lukker eller laster inn siden på nytt.</p>
   <p>Kalkulatoren tar ikke med lønnsvekst, prisstigning eller skatt på renter. Det er et verktøy for å lære og planlegge, ikke økonomisk rådgivning.</p>
  </div>
 </footer>
@@ -578,17 +579,11 @@ const REGIONS=[['stavsentrum','Stavanger sentrum',60000],['stavanger','Stavanger
 const HOMES=[['studio','Hybelleilighet','1 rom, ca. 30 m²',30,1.1,true],['two','2-roms leilighet','ca. 50 m²',50,1,true],['three','3-roms leilighet','ca. 70 m²',70,0.97,true],['town','Rekkehus','ca. 110 m²',110,0.8,false],['house','Enebolig','ca. 150 m²',150,0.7,false]];
 
 const DEF={v:4,trips:{syden:'year'},saved:0,debt:380000,others:ODEF.map(o=>[...o]),bA:'job',step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[],bY:27500};
-function norm(d){const o=Object.assign(structuredClone(DEF),d);
- o.exp=Object.assign({},DEF.exp,d.exp||{});
- if(!d.v){o.step=({1:1,2:2,3:7,4:8})[d.step]||1;o.pre={}}
- else if(d.v<3){if(d.step>=6)o.step=d.step+1;o.pre={}}
- if((d.v||0)<3){o.others=ODEF.map(x=>[...x]);if(d.bOn)o.bA=String(d.age)}
- delete o.bOn;delete o.bS;
- for(const k of Object.keys(o.exp))if(!EXP.some(e=>e[0]===k))delete o.exp[k];
- if((d.v||0)<4){o.trips=d.trips||{};if(d.v===3&&d.step>=7)o.step=d.step+1}
- o.v=4;if(!REGIONS.some(r=>r[0]===o.region))o.region='stavanger';return o}
+
 let S;
-try{const d=JSON.parse(localStorage.getItem('boligspar')||'null');S=d?norm(d):structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+// Ingenting lagres: alle tall lever bare i minnet mens siden er åpen.
+S=structuredClone(DEF);
+try{localStorage.removeItem('boligspar')}catch(e){}
 
 const RATE_SAVE=0.045, RATE_LOAN=0.052, YEARS_LOAN=25;
 
@@ -692,7 +687,6 @@ function fill(){
  $('region').value=S.region;$('custom').value=S.custom;$('fee').checked=S.fee;
 }
 
-function save(){try{localStorage.setItem('boligspar',JSON.stringify(S))}catch(e){}}
 
 const LOANC='#b8c2d1', ANNC='#f7a8c8';
 function ageStr(m){const t=Math.round(S.age*12+m),y=Math.floor(t/12),mo=t%12;return mo?`${y} år og ${mo} mnd`:`${y} år`}
@@ -730,7 +724,6 @@ function render(){
  if(S.step===7)drawTrips();
  if(S.step===9)result();
  if(S.step===10)bsuView();
- save();
 }
 
 const BG={bo:['Bo','#7cc8f2','Bo'],mat:['Mat og hverdag','#ffcf5c','Mat'],tr:['Transport','#ffa47e','Transport'],fri:['Fritid','#c7a6f5','Fritid']};
@@ -933,9 +926,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const id=e.target.id;if(['region','lvReg','fee','bA'].includes(id)||e.target.dataset.op!==undefined){if(id==='fee')S.fee=e.target.checked;else if(id==='bA')S.bA=e.target.value;else if(e.target.dataset.op!==undefined){S.others[+e.target.dataset.op][2]=e.target.value;lastSig=''}else S.region=e.target.value;fill();render()}});
 
-window.claude?.hot?.snapshot(()=>S);
-const start=d=>{if(d&&d.exp)S=norm(d);fill();render()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+document.querySelectorAll('input,select,form').forEach(e=>e.setAttribute('autocomplete','off'));
+fill();render();
 }
 </script>
 </body>

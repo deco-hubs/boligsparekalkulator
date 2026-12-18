@@ -22,3 +22,7 @@ En kalkulator for elever i videregående som viser hvor lenge det tar å spare 1
 Lønninger, skatt og boligpriser er avrundede anslag. Utgiftene bygger på SIFOs referansebudsjett for 2026 og leiepriser i Stavanger. Skatten bruker forenklede 2026-satser. Kalkulatoren tar med egenkapitalkravet på 10 % og at banken som hovedregel låner maks fem ganger årslønnen. Lønnsvekst og prisstigning på boliger er ikke med. Kalkulatoren er laget for undervisning og er ikke økonomisk rådgivning.
 
 Hele kalkulatoren er én fil, `index.html`, uten byggesteg.
+
+## Personvern
+
+Kalkulatoren lagrer ingenting. Tallene du skriver inn finnes bare i nettleseren mens siden er åpen, og ingenting sendes til en server. Siden henter bare skrifttypen fra Google Fonts.
