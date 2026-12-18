@@ -133,7 +133,6 @@ footer p{margin:0 0 8px;max-width:80ch}
     <label class="f">Årslønn før skatt<small>Fylles inn fra yrket du velger</small><span class="inp"><input id="salary" type="number" inputmode="numeric" min="0" step="1000"><em>kr/år</em></span></label>
     <label class="f">Alderen din nå<span class="inp"><input id="age" type="number" inputmode="numeric" min="13" max="60"><em>år</em></span></label>
     <label class="f">Alder når du starter i jobb<small>Typisk etter utdanningen</small><span class="inp"><input id="startAge" type="number" inputmode="numeric" min="16" max="60"><em>år</em></span></label>
-    <label class="f">Sparepenger du har allerede<small>F.eks. fra sommerjobb eller konfirmasjon</small><span class="inp"><input id="saved" type="number" inputmode="numeric" min="0" step="1000"><em>kr</em></span></label>
    </div>
    <div class="sum" id="sum1"></div>
    <div class="nav"><span></span><button class="btn" data-go="2">Neste: hvor bor du?</button></div>
@@ -208,7 +207,7 @@ footer p{margin:0 0 8px;max-width:80ch}
      <div class="big" id="rTime"></div>
      <p id="rText"></p>
     </div>
-    <svg id="house" viewBox="0 0 260 200" role="img" aria-label="Boligen fylles opp etter hvert som du sparer"></svg>
+    <svg id="house" viewBox="0 0 260 200" role="img" aria-label="Den gule delen av huset er egenkapitalen du må spare. Banken låner deg resten."></svg>
    </div>
    <div class="kpis" id="kpis"></div>
    <div id="warn"></div>
@@ -290,7 +289,7 @@ const GROUPS=['bo','mat','tr','fri'];
 const REGIONS=[['stavsentrum','Stavanger sentrum',60000],['stavanger','Stavanger, ytre bydeler (Madla, Hinna, Hundvåg)',48000],['sandnes','Sandnes',43000],['sola','Sola',46000],['randaberg','Randaberg',42000],['jaeren','Jæren (Bryne, Klepp, Time)',34000],['oslo','Oslo (til sammenligning)',95000],['bergen','Bergen (til sammenligning)',60000]];
 const HOMES=[['studio','Hybelleilighet','1 rom, ca. 30 m²',30,1.1,true],['two','2-roms leilighet','ca. 50 m²',50,1,true],['three','3-roms leilighet','ca. 70 m²',70,0.97,true],['town','Rekkehus','ca. 110 m²',110,0.8,false],['house','Enebolig','ca. 150 m²',150,0.7,false]];
 
-const DEF={v:2,step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,saved:15000,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[]};
+const DEF={v:2,step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[]};
 function norm(d){const o=Object.assign(structuredClone(DEF),d);o.exp=Object.assign({},DEF.exp,d.exp||{});if(!d.v){o.step=({1:1,2:2,3:6,4:7})[d.step]||1;o.pre={}}o.v=2;if(!REGIONS.some(r=>r[0]===o.region))o.region='stavanger';return o}
 let S;
 try{const d=JSON.parse(localStorage.getItem('boligspar')||'null');S=d?norm(d):structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
@@ -319,7 +318,7 @@ function model(p){
  const exp=Object.values(p.exp).reduce((a,b)=>a+(+b||0),0);
  const monthly=net-exp+(p.bsu||0);
  const wait=Math.max(0,(p.startAge-p.age))*12;
- let bal=+p.saved||0, m=0;
+ let bal=0, m=0;
  const pts=[[0,bal]];
  for(let i=0;i<wait;i++){bal*=1+RATE_SAVE/12;m++;if(i%3==2)pts.push([m,bal])}
  const startBal=bal;
@@ -384,7 +383,7 @@ function drawHomes(){
 }
 
 function fill(){
- $('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;$('saved').value=S.saved;
+ $('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;
  EXP.forEach(([id])=>$('e_'+id).value=S.exp[id]);
  $('region').value=S.region;$('custom').value=S.custom;$('fee').checked=S.fee;
 }
@@ -422,11 +421,11 @@ function result(){
  $('rLabel').textContent=isFinite(r.months)?(ids.length?'Med tiltakene dine kan du kjøpe om':'Du kan kjøpe boligen om'):'Med dagens tall';
  $('rTime').textContent=fmtTime(r.months);
  $('rText').innerHTML=isFinite(r.months)
-  ?`${r.wait?`Etter utdanningen sparer du i <strong>${fmtTime(r.months-r.wait)}</strong>. `:''}Da er du <strong>${ageAt(r.months)} år</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm} ${+p.custom?'':'i '+reg} til ${kr(r.pr)}.${ids.length&&isFinite(base.months)?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
+  ?`${r.wait?`Etter utdanningen sparer du i <strong>${fmtTime(r.months-r.wait)}</strong>. `:''}Da er du <strong>${ageAt(r.months)} år</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm} ${+p.custom?'':'i '+reg} til ${kr(r.pr)}. Den gule delen av huset er det du sparer selv. Banken låner deg resten.${ids.length&&isFinite(base.months)?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
   :`Utgiftene er like store som eller større enn lønnen, så du får ikke spart noe. Prøv tiltakene under, eller gå tilbake og juster utgiftene.`;
  // hus-illustrasjon med fyllnivå
- const frac=isFinite(r.months)?Math.min(1,(+S.saved||0)/r.equity):0;
- const fy=190-120*Math.max(frac,0.04);
+ const frac=Math.min(1,r.equity/r.pr);
+ const fy=190-170*frac;
  $('house').innerHTML=`<defs><clipPath id="hc"><path d="M30 190 V90 L130 20 L230 90 V190Z"/></clipPath></defs>
   <ellipse cx="130" cy="192" rx="120" ry="7" fill="var(--line)"/>
   <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="var(--bg)" stroke="var(--fjord)" stroke-width="5" stroke-linejoin="round"/>
@@ -435,7 +434,7 @@ function result(){
   <path d="M14 98 L130 12 L246 98" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="110" y="128" width="40" height="62" rx="3" fill="var(--fjord)"/>
   <rect x="54" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/><rect x="172" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/>
-  <rect x="72" y="62" width="116" height="26" rx="13" fill="var(--bg)" stroke="var(--line)"/><text x="130" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${Math.round(frac*100)} % spart i dag</text>`;
+  <rect x="72" y="62" width="116" height="26" rx="13" fill="var(--bg)" stroke="var(--line)"/><text x="130" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">Du sparer ${Math.round(frac*100)} %</text>`;
  // KPI
  const loan=r.pr-r.equity+r.fee, mr=RATE_LOAN/12, n=YEARS_LOAN*12;
  const pay=loan*mr/(1-(1+mr)**-n);
@@ -493,7 +492,7 @@ document.addEventListener('input',e=>{
  const el=e.target,v=el.value;
  if(el.dataset.e){S.exp[el.dataset.e]=Math.max(0,+v||0);const g=EXP.find(x=>x[0]===el.dataset.e)[4];S.pre[g]=''}
  else if(el.dataset.t){S.tips=[...document.querySelectorAll('[data-t]:checked')].map(x=>x.dataset.t)}
- else if(['salary','age','startAge','saved'].includes(el.id))S[el.id]=Math.max(0,+v||0);
+ else if(['salary','age','startAge'].includes(el.id))S[el.id]=Math.max(0,+v||0);
  else if(el.id==='region')S.region=v;
  else if(el.id==='custom')S.custom=v;
  else if(el.id==='fee')S.fee=el.checked;
