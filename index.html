@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sparekalkulator for bolig</title>
-<meta name="claude:search" content="En steg-for-steg kalkulator for elever i videregående som regner ut hvor lenge det tar å spare 10 % egenkapital til egen bolig i Norge. Du velger yrke med typisk norsk lønn, bygger opp budsjettet i flere steg (bolig, mat, transport, fritid) og velger boligtype og sted i Stavanger-regionen, Oslo eller Bergen, og får se spartid, alder ved kjøp og tiltak som gjør at du når målet raskere. En egen fane viser hvor mye raskere det går med BSU (boligsparing for ungdom). Lyst og fargerikt, med solskinn, fjord og norske trehus.">
+<meta name="claude:search" content="En steg-for-steg kalkulator for elever i videregående som regner ut hvor lenge det tar å spare 10 % egenkapital til egen bolig i Norge. Du velger yrke med typisk norsk lønn, bygger opp budsjettet i flere steg (bo, mat, transport, fritid, ferie og hobbyer) og velger boligtype og sted i Stavanger-regionen, Oslo eller Bergen, og får et resultat du kan justere live med glidebrytere, en tidslinje over når du kan kjøpe ulike boliger, og tiltak som gjør at du når målet raskere. En egen fane viser hvor mye raskere det går med BSU (boligsparing for ungdom). Lyst og fargerikt, med solskinn, fjord og norske trehus.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
 <style>
@@ -18,16 +18,16 @@ header{background:linear-gradient(#8fd6ff,#dff4ff 80%);color:var(--ink);padding-
 header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;max-width:16ch}
 header p{margin:0;max-width:56ch;font-size:17px}
 header svg{display:block;width:100%;height:auto;margin-top:18px}
-nav.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:0;list-style:none}
-nav.steps button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center!important;font-size:14px!important;padding:6px 2px!important;border:2px solid var(--line);background:var(--bg);color:var(--soft);font:600 15px Archivo,sans-serif;border-radius:14px;padding:8px 12px;cursor:pointer;text-align:left}
+nav.steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:0;list-style:none}
+nav.steps button{min-height:56px;font-size:13px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center!important;font-size:14px!important;padding:6px 2px!important;border:2px solid var(--line);background:var(--bg);color:var(--soft);font:600 15px Archivo,sans-serif;border-radius:14px;padding:8px 12px;cursor:pointer;text-align:left}
 nav.steps button[aria-current=step]{border-color:var(--fjord);color:var(--ink);background:var(--panel)}
 nav.steps button.done{color:var(--ink)}
 nav.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px}
 nav.steps span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
-@media(max-width:560px){nav.steps button:not([aria-current]) span{display:none}nav.steps button[aria-current]{grid-column:span 2}nav.steps{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:560px){nav.steps button:not([aria-current]) span{display:none}nav.steps button[aria-current]{grid-column:span 2}nav.steps{grid-template-columns:repeat(10,minmax(0,1fr))}}
 nav.steps button[aria-current=step] b{background:var(--fjord);color:var(--bg)}
 nav.steps button.done b{background:var(--good);color:#fff}
-nav.steps button[data-s="8"]{border-color:var(--ochre);background:var(--sun);color:var(--ink)}nav.steps button[data-s="8"] b{background:var(--ochre);color:var(--ink)}
+nav.steps button[data-s="9"]{border-color:var(--ochre);background:var(--sun);color:var(--ink)}nav.steps button[data-s="9"] b{background:var(--ochre);color:var(--ink)}
 section.step{display:none}section.step.on{display:block}
 h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px}
 h3{font-size:20px;margin:28px 0 10px}
@@ -92,6 +92,44 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .timeline .mk{position:absolute;top:0;transform:translateX(-50%);font-size:13px;white-space:nowrap;text-align:center}
 .timeline .mk.b{top:38px}
 svg#chart{width:100%;height:240px;display:block}
+.dash{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.hero2{background:var(--sun);border-radius:22px;padding:clamp(16px,2.5vw,24px);display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px 16px;align-items:center}
+.hero2 .lbl{color:var(--soft);font-weight:600}
+.hero2 .big{font-size:clamp(34px,4.6vw,50px)}
+.hero2 p{margin:6px 0 0;font-size:15px}
+.hero2 .full,.kp{grid-column:1/-1}
+.hero2 .warn{margin-top:0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.kp div{background:#ffffffb0;border-radius:12px;padding:8px 10px;font-size:13px;color:var(--soft)}
+.kp b{display:block;font-size:18px;color:var(--ink)}
+.live{display:grid;gap:6px}
+.live input[type=range]{height:36px;margin:0 0 4px}
+.lv{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.lv output{font-weight:800;color:var(--fjord)}
+.tipgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.tipgrid .tip{padding:10px 12px}
+.tipgrid .tip small{font-size:13px}
+.tlctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tlsay{font-size:18px;margin:16px 0 10px}
+.tl{display:grid;gap:8px}
+.tlrow{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.tltrack{position:relative;height:36px;background:var(--panel);border-radius:10px}
+.tlbar{position:absolute;top:0;bottom:0;border-radius:10px}
+.tllab{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:800;font-size:14px;white-space:nowrap;padding:0 8px}
+.tlaxis{position:relative;height:20px;margin-left:calc(8.5em + 10px);font-size:13px;color:var(--soft)}
+.tlaxis span{position:absolute;transform:translateX(-50%)}
+.scroll{overflow-x:auto}
+.tltrack{overflow:hidden}
+@media(max-width:560px){.tlrow{grid-template-columns:6.5em minmax(0,1fr);font-size:13px}.tlaxis{margin-left:calc(6.5em + 10px)}.tllab span{display:none}}
+table.mx{border-collapse:separate;border-spacing:4px;width:100%;min-width:520px;font-size:14px}
+.mx th{font-weight:600;text-align:center;padding:4px;font-size:13px}
+.mx th:first-child{text-align:left}
+.mx td{text-align:center;border-radius:10px;padding:8px 4px;font-weight:700}
+.mx td.me{outline:3px solid var(--fjord)}
+.mx tr.mine th{color:var(--fjord)}
+svg#chart{height:200px}
+
 .note{font-size:13px;color:var(--soft);margin-top:14px;max-width:80ch}
 footer{background:var(--panel);color:var(--soft);font-size:14px}
 footer p{margin:0 0 8px;max-width:80ch}
@@ -110,6 +148,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
 .bsubox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:760px){.bsubox{grid-template-columns:minmax(0,1fr)}}
 .card{border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,24px)}
+.orows{display:grid;gap:8px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 6.5em 44px;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px}
+.orow .inp,.orow select{margin-top:0}
+.orow small{display:block;color:var(--soft);font-size:13px}
+.orow .x{width:44px;height:44px;border-radius:12px;border:0;background:#ffe1dc;color:var(--red);font:800 20px Archivo,sans-serif;cursor:pointer}
+@media(max-width:520px){.orow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.orow>div:first-child{grid-column:1/-1}}
+.oadd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px}
+@media(max-width:620px){.oadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.oex{display:grid;gap:4px}
+.oex h4{margin:10px 0 0;font-size:15px}
+.oex .chips button span{color:var(--soft);font-weight:500}
+.oex .chips button[aria-pressed=true] span{color:#fff}
 .stackbar{display:flex;height:64px;border-radius:18px;overflow:hidden;margin-top:10px;background:var(--line)}
 .stackbar div{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;color:#1d2433}
 .stackbar div b{font-size:15px}
@@ -147,9 +197,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    <button id="n3" data-s="3"><b>3</b><span>Mat</span></button>
    <button id="n4" data-s="4"><b>4</b><span>Transport</span></button>
    <button id="n5" data-s="5"><b>5</b><span>Fritid</span></button>
-   <button id="n6" data-s="6"><b>6</b><span>Bolig</span></button>
-   <button id="n7" data-s="7"><b>7</b><span>Resultat</span></button>
-   <button id="n8" data-s="8"><b>8</b><span>BSU</span></button>
+   <button id="n6" data-s="6"><b>6</b><span>Annet</span></button>
+   <button id="n7" data-s="7"><b>7</b><span>Bolig</span></button>
+   <button id="n8" data-s="8"><b>8</b><span>Resultat</span></button>
+   <button id="n9" data-s="9"><b>9</b><span>BSU</span></button>
   </nav>
 
   <!-- STEG 1 -->
@@ -162,8 +213,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    <div class="fields">
     <label class="f">Årslønn før skatt<small>Fylles inn fra yrket du velger</small><span class="inp"><input id="salary" type="number" inputmode="numeric" min="0" step="1000"><em>kr/år</em></span></label>
     <label class="f">Alderen din nå<span class="inp"><input id="age" type="number" inputmode="numeric" min="13" max="60"><em>år</em></span></label>
+    <label class="f">Studiegjeld når du er ferdig<small>Fylles inn fra utdanningen. Skriv 0 hvis du ikke tar opp lån.</small><span class="inp"><input id="debt" type="number" inputmode="numeric" min="0" step="10000"><em>kr</em></span></label>
     <label class="f">Alder når du starter i jobb<small>Typisk etter utdanningen</small><span class="inp"><input id="startAge" type="number" inputmode="numeric" min="16" max="60"><em>år</em></span></label>
    </div>
+   <p class="note" id="debtNote"></p>
    <div class="sum" id="sum1"></div>
    <div class="nav"><span></span><button class="btn" data-go="2">Neste: hvor bor du?</button></div>
   </section>
@@ -171,7 +224,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
   <!-- STEG 2: BO -->
   <section class="step" id="s2">
    <h2>Hvor bor du mens du sparer?</h2>
-   <p class="lead">Husleie er den største utgiften for de fleste. Velg det som ligner mest på deg, og juster tallene om du vil. Prisene er omtrentlige for Stavanger.</p>
+   <p class="lead">Husleie er den største utgiften for de fleste. Velg det som ligner mest på deg, og juster tallene om du vil. Leieprisene er omtrentlige for Stavanger i 2026, der husleiene steg med nesten 10 % i 2025.</p>
    <div class="grid pre" id="p_bo"></div>
    <h3>Dine tall</h3>
    <div class="fields" id="f_bo"></div>
@@ -182,7 +235,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
   <!-- STEG 3: MAT -->
   <section class="step" id="s3">
    <h2>Mat og hverdag</h2>
-   <p class="lead">Mat, hygiene og klær. Små valg hver dag, som matpakke eller kafé, blir til mye penger over et år.</p>
+   <p class="lead">Mat, hygiene og klær. «Vanlig» følger omtrent SIFOs referansebudsjett for 2026 for en voksen som bor alene. Små valg hver dag, som matpakke eller kafé, blir til mye penger over et år.</p>
    <div class="grid pre" id="p_mat"></div>
    <h3>Dine tall</h3>
    <div class="fields" id="f_mat"></div>
@@ -193,7 +246,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
   <!-- STEG 4: TRANSPORT -->
   <section class="step" id="s4">
    <h2>Hvordan kommer du deg rundt?</h2>
-   <p class="lead">Buss, sykkel eller egen bil gir veldig forskjellige utgifter. Ferie og reiser legger du inn her også.</p>
+   <p class="lead">Buss, sykkel eller egen bil gir veldig forskjellige utgifter. Bussbilletten gjelder også på lokaltoget innenfor sonen din.</p>
    <div class="grid pre" id="p_tr"></div>
    <h3>Dine tall</h3>
    <div class="fields" id="f_tr"></div>
@@ -204,20 +257,44 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
   <!-- STEG 5: FRITID -->
   <section class="step" id="s5">
    <h2>Fritid, mobil og moro</h2>
-   <p class="lead">Trening, kino, uteliv, strømming og gaver. Her er det ofte lettest å spare.</p>
+   <p class="lead">Mobil, strømmetjenester, trening, kino og uteliv. Her er det ofte lettest å spare. Ferie og hobbyer legger du inn i neste steg.</p>
    <div class="grid pre" id="p_fri"></div>
    <h3>Dine tall</h3>
    <div class="fields" id="f_fri"></div>
-   <h3>Hele budsjettet ditt</h3>
-   <div id="bud5"></div>
-   <h3>Alle utgiftene, fra største til minste</h3>
-   <div class="bars" id="expBars"></div>
    <div class="sum" id="m_fri"></div>
-   <div class="nav"><button class="btn ghost" data-go="4">Tilbake</button><button class="btn" data-go="6">Neste: velg bolig</button></div>
+   <div class="nav"><button class="btn ghost" data-go="4">Tilbake</button><button class="btn" data-go="6">Neste: annet</button></div>
   </section>
 
-  <!-- STEG 6 -->
+  <!-- STEG 6: ANNET -->
   <section class="step" id="s6">
+   <h2>Ferie, hobbyer og alt det andre</h2>
+   <p class="lead">Mange utgifter kommer bare noen ganger i året, som en sydentur, julegaver eller en ny mobil. Legg dem inn per år, så regner vi om til per måned. Trykk på et eksempel for å legge det til, eller lag din egen linje.</p>
+   <div class="split">
+    <div>
+     <h3 style="margin-top:0">Dine andre utgifter</h3>
+     <div id="oRows" class="orows"></div>
+     <form id="oForm" class="oadd">
+      <label class="f">Hva<span class="inp"><input id="oName" type="text" placeholder="F.eks. golf" autocomplete="off"></span></label>
+      <label class="f">Beløp<span class="inp"><input id="oAmt" type="number" inputmode="numeric" min="0" step="100"><em>kr</em></span></label>
+      <label class="f">Hvor ofte<select id="oPer"><option value="år">per år</option><option value="mnd">per måned</option></select></label>
+      <button class="btn ghost" type="submit">Legg til</button>
+     </form>
+    </div>
+    <div>
+     <h3 style="margin-top:0">Eksempler</h3>
+     <div id="oEx" class="oex"></div>
+    </div>
+   </div>
+   <h3>Hele budsjettet ditt</h3>
+   <div id="bud6"></div>
+   <h3>Alle utgiftene, fra største til minste</h3>
+   <div class="bars" id="expBars"></div>
+   <div class="sum" id="m_ann"></div>
+   <div class="nav"><button class="btn ghost" data-go="5">Tilbake</button><button class="btn" data-go="7">Neste: velg bolig</button></div>
+  </section>
+
+  <!-- STEG 7: BOLIG -->
+  <section class="step" id="s7">
    <h2>Hvilken bolig drømmer du om?</h2>
    <p class="lead">Velg sted og type bolig. Vi har tatt med områder rundt Stavanger, og Oslo og Bergen til sammenligning. Prisene er omtrentlige for en brukt bolig i 2026.</p>
    <div class="fields">
@@ -228,40 +305,66 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    <div class="grid" id="homes"></div>
    <label class="check"><input type="checkbox" id="fee"><span><strong>Ta med dokumentavgift (2,5 %)</strong><br><span style="color:var(--soft)">Du betaler dokumentavgift til staten når du kjøper en selveierbolig. For borettslag og nye boliger slipper du den.</span></span></label>
    <div class="sum" id="sum3"></div>
-   <div class="nav"><button class="btn ghost" data-go="5">Tilbake</button><button class="btn" data-go="7">Se resultatet</button></div>
+   <div class="nav"><button class="btn ghost" data-go="6">Tilbake</button><button class="btn" data-go="8">Se resultatet</button></div>
   </section>
 
-  <!-- STEG 7 -->
-  <section class="step" id="s7">
-   <div class="hero">
-    <div>
-     <div style="color:var(--soft);font-weight:600" id="rLabel">Du kan kjøpe boligen om</div>
-     <div class="big" id="rTime"></div>
-     <p id="rText"></p>
-    </div>
-    <svg id="house" viewBox="0 0 260 200" role="img" aria-label="Den gule delen av huset er egenkapitalen du må spare. Banken låner deg resten."></svg>
-   </div>
-   <div class="kpis" id="kpis"></div>
-   <div id="warn"></div>
-
-   <h3>Månedsbudsjettet ditt når du jobber</h3>
-   <p class="lead" style="margin-bottom:6px" id="budLead"></p>
-   <div id="bud"></div>
-
-   <h3>Fra i dag til nøkkeloverlevering</h3>
-   <div class="timeline" id="timeline"></div>
-
-   <h3>Slik vokser sparepengene</h3>
-   <svg id="chart" role="img" aria-label="Sparepenger over tid mot målet"></svg>
-
-   <h3>Hva kan du endre for å nå målet raskere?</h3>
-   <p class="lead" style="margin-bottom:12px">Kryss av for tiltakene du vil prøve. Tallet til høyre viser hvor mye raskere du blir ferdig med hvert tiltak alene. Resultatet øverst viser alle tiltakene du har krysset av, samlet.</p>
-   <div class="tips" id="tips"></div>
-   <div class="nav"><button class="btn ghost" data-go="6">Tilbake</button><button class="btn ghost" id="reset">Begynn på nytt</button><button class="btn sun" data-go="8">Neste: hva gjør BSU?</button></div>
-  </section>
-
-  <!-- STEG 8: BSU -->
+  <!-- STEG 8: RESULTAT -->
   <section class="step" id="s8">
+   <div class="dash">
+    <div class="hero2">
+     <div>
+      <div class="lbl" id="rLabel">Du kan kjøpe boligen om</div>
+      <div class="big" id="rTime"></div>
+      <p id="rText"></p>
+     </div>
+     <svg id="house" viewBox="0 0 260 200" role="img" aria-label="Den gule delen av huset er egenkapitalen du må spare. Banken låner deg resten."></svg>
+     <div class="kp" id="kpis"></div>
+     <div id="warn" class="full"></div>
+    </div>
+    <div class="card live">
+     <h3 style="margin:0">Endre tallene</h3>
+     <label class="f" for="lvSal"><span class="lv">Årslønn<output id="oSal"></output></span></label><input type="range" id="lvSal" min="300000" max="1300000" step="10000">
+     <label class="f" for="lvRent"><span class="lv">Husleie i måneden<output id="oRent"></output></span></label><input type="range" id="lvRent" min="0" max="20000" step="250">
+     <label class="f" for="lvOth"><span class="lv">Andre utgifter i måneden<output id="oOth"></output></span></label><input type="range" id="lvOth" min="0" max="40000" step="250">
+     <label class="f" for="lvDebt"><span class="lv">Studiegjeld<output id="oDebt"></output></span></label><input type="range" id="lvDebt" min="0" max="800000" step="10000">
+     <label class="f" for="lvStart"><span class="lv">Begynner å jobbe som<output id="oStart"></output></span></label><input type="range" id="lvStart" min="16" max="40" step="1">
+     <label class="f">Område<select id="lvReg"></select></label>
+     <div><div class="f" style="font-weight:600;font-size:14px">Boligtype</div><div class="chips" id="lvHome"></div></div>
+    </div>
+   </div>
+
+   <h3>Tiltak som får deg raskere i mål</h3>
+   <p class="lead" style="margin-bottom:10px">Kryss av for å prøve. Tallet viser hvor mye raskere hvert tiltak gjør deg ferdig alene. Resultatet øverst viser alle du har krysset av, samlet.</p>
+   <div class="tips tipgrid" id="tips"></div>
+
+   <h3>Når kan du kjøpe?</h3>
+   <p class="lead" style="margin-bottom:10px">Se hvor gammel du er når du kan kjøpe ulike boliger, avhengig av når du begynner å spare og hvor mye du sparer i måneden. Boligprisene gjelder <span id="tlReg"></span>.</p>
+   <div class="tlctl">
+    <div><div class="f" style="font-weight:600;font-size:14px">Begynner å spare som</div><div class="chips" id="tlA"></div></div>
+    <div><div class="f" style="font-weight:600;font-size:14px">Sparer i måneden</div><div class="chips" id="tlM"></div></div>
+   </div>
+   <p class="tlsay" id="tlSay"></p>
+   <div class="tl" id="tl"></div>
+   <h3 style="font-size:17px">Alder når du kan kjøpe, for ulike sparebeløp</h3>
+   <div class="scroll"><table class="mx" id="mx"></table></div>
+   <p class="note">Eksemplene viser hva som skjer hvis du klarer å spare beløpet hver måned fra den alderen, for eksempel med deltidsjobb ved siden av skolen. Vi regner med ca. 4,5 % rente på sparepengene, og at banken låner deg maks fem ganger lønnen du valgte, minus studiegjelden.</p>
+
+   <div class="split" style="margin-top:8px">
+    <div>
+     <h3>Månedsbudsjettet ditt</h3>
+     <p class="lead" style="margin-bottom:6px" id="budLead"></p>
+     <div id="bud"></div>
+    </div>
+    <div>
+     <h3>Slik vokser sparepengene</h3>
+     <svg id="chart" role="img" aria-label="Sparepenger over tid mot målet"></svg>
+    </div>
+   </div>
+   <div class="nav"><button class="btn ghost" data-go="7">Tilbake</button><button class="btn ghost" id="reset">Begynn på nytt</button><button class="btn sun" data-go="9">Neste: hva gjør BSU?</button></div>
+  </section>
+
+  <!-- STEG 9: BSU -->
+  <section class="step" id="s9">
    <h2>Hvor mye raskere går det med BSU?</h2>
    <p class="lead">BSU betyr boligsparing for ungdom. Det er en sparekonto for deg under 34 år som skal kjøpe bolig. Staten gir deg skattefradrag for det du sparer, og bankene gir ofte bedre rente enn på en vanlig sparekonto.</p>
    <div class="facts">
@@ -273,13 +376,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    </div>
    <div class="bsubox" style="margin-top:22px">
     <div class="card">
-     <label class="f" for="bY">Hvor mye setter du i BSU i året når du jobber?</label>
+     <label class="f" for="bY">Hvor mye setter du i BSU i året?</label>
      <input type="range" id="bY" min="0" max="27500" step="500">
      <div style="font-size:28px;font-weight:800" id="bYv"></div>
      <div class="chips" id="bYc"></div>
      <p class="note" id="bYn"></p>
-     <label class="check"><input type="checkbox" id="bOn"><span><strong>Start BSU allerede mens du går på skolen</strong><br><span style="color:var(--soft)">Med penger fra sommerjobb eller deltidsjobb</span></span></label>
-     <label class="f" id="bSw" style="margin-top:12px">Beløp i året før du begynner å jobbe<span class="inp"><input id="bS" type="number" inputmode="numeric" min="0" max="27500" step="500"><em>kr/år</em></span><small id="bSn" style="margin-top:6px">Tjener du under frikortgrensen, betaler du ikke skatt og får derfor ikke skattefradrag. Men du får fortsatt den gode BSU-renten.</small></label>
+     <label class="f" for="bA" style="margin-top:14px">Når begynner du å spare i BSU?</label><select id="bA"></select>
+     <p class="note" id="bAn"></p>
     </div>
     <div>
      <div style="color:var(--soft);font-weight:600" id="gLabel">Med BSU blir du ferdig</div>
@@ -289,16 +392,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
     </div>
    </div>
    <div class="kpis" id="bk"></div>
-   <p class="note">Vi regner med ca. 5,3 % rente på BSU og ca. 4,5 % på en vanlig sparekonto. Rentene endrer seg, så sjekk hva bankene tilbyr. Tiltakene du har krysset av på resultatsiden er tatt med her også.</p>
-   <div class="nav"><button class="btn ghost" data-go="7">Tilbake til resultatet</button></div>
+   <p class="note">Vi regner med ca. 5,3 % rente på BSU og ca. 4,5 % på en vanlig sparekonto. Mens du går på skolen regner vi med at du tjener under frikortgrensen. Da får du renten, men ikke skattefradraget. Rentene endrer seg, så sjekk hva bankene tilbyr. Tiltakene du har krysset av på resultatsiden er tatt med her også.</p>
+   <div class="nav"><button class="btn ghost" data-go="8">Tilbake til resultatet</button></div>
   </section>
  </div>
 </main>
 
 <footer class="band">
  <div class="wrap">
-  <p><strong>Om tallene.</strong> Lønningene er omtrentlige månedslønninger for heltid, rundet av og basert på SSBs lønnsstatistikk. Skatten er et forenklet anslag med 2026-satser (22 % alminnelig inntekt, 7,6 % trygdeavgift, trinnskatt, minstefradrag og personfradrag). Boligprisene er omtrentlige kvadratmeterpriser for brukte boliger. Eksemplene på husleie og transport er omtrentlige priser i Stavanger. Egenkapitalkravet er 10 % av kjøpesummen, og banken kan som hovedregel låne deg maks fem ganger årslønnen din (boliglånsforskriften).</p>
-  <p>Kalkulatoren tar ikke med lønnsvekst, prisstigning på boliger eller skatt på renter. Det er et verktøy for å lære og planlegge, ikke økonomisk rådgivning.</p>
+  <p><strong>Om tallene.</strong> Alle tall er omtrentlige og avrundet. Lønningene er basert på SSBs lønnsstatistikk for heltid. Skatten er et forenklet anslag med 2026-satser (22 % alminnelig inntekt, 7,6 % trygdeavgift, trinnskatt, minstefradrag og personfradrag).</p>
+  <p><strong>Utgiftene</strong> bygger på SIFOs referansebudsjett for 2026 (OsloMet), som for en voksen som bor alene regner ca. 12 600 til 12 900 kr i måneden til forbruk, uten bolig og strøm. Husleiene bygger på SSBs leiemarkedsundersøkelse for Stavanger (ca. 11 400 kr for 2 rom i 2025) og annonsepriser, som er høyere. Bussbilletten er Kolumbus' 30-dagersbillett for voksne i én sone (903 kr fra januar 2026). Studielånet betales over 20 år med Lånekassens flytende rente fra januar 2026 (4,784 %). Gjennomsnittlig studiegjeld etter fullført utdanning var ca. 457 000 kr i 2024.</p>
+  <p><strong>Boligen.</strong> Boligprisene er omtrentlige kvadratmeterpriser for brukte boliger. Egenkapitalkravet er 10 % av kjøpesummen, og banken kan som hovedregel låne deg maks fem ganger årslønnen, inkludert studielånet (boliglånsforskriften). BSU: inntil 27 500 kr i året, maks 300 000 kr, 10 % skattefradrag.</p>
+  <p>Kalkulatoren tar ikke med lønnsvekst, prisstigning eller skatt på renter. Det er et verktøy for å lære og planlegge, ikke økonomisk rådgivning.</p>
  </div>
 </footer>
 
@@ -317,49 +422,71 @@ const JOBS=[
  ['Bachelor','Sykepleier',640000,22],['Bachelor','Lærer',650000,24],['Bachelor','Barnehagelærer',590000,22],
  ['Bachelor','Politi',620000,22],['Bachelor','Vernepleier',600000,22],['Bachelor','Journalist',680000,22],
  ['Master','Ingeniør',800000,24],['Master','Utvikler / IT',820000,23],['Master','Økonom',850000,24],
- ['Master','Psykolog',780000,25],['Master','Advokat',900000,25],['Master','Arkitekt',740000,25],['Master','Lege',1000000,25],
+ ['Master','Psykolog',780000,25],['Master','Advokat',900000,25],['Master','Arkitekt',740000,25],['Master','Lege',1000000,25,650000],
  ['Annet','Militær (vervet)',520000,19],['Annet','Selger',600000,19],['Annet','Kontormedarbeider',530000,19]
 ];
 const CATS=['Alle','Fagarbeider','Bachelor','Master','Annet'];
 
-// Utgifter, gruppert i steg: [id, navn, eksempel, standard]
+// Utgifter, gruppert i steg: [id, navn, eksempel, standard, steg]. Omtrentlige 2026-tall.
 const EXP=[
- ['rent','Husleie','Det du betaler for å bo',8500,'bo'],
- ['power','Strøm og internett','Ofte ca. 500 til 1 500 kr',600,'bo'],
- ['insurance','Innboforsikring','Ca. 150 til 400 kr',250,'bo'],
- ['food','Mat og drikke','Ukeshandel på ca. 1 000 kr blir 4 300 kr i måneden',4500,'mat'],
- ['care','Hygiene og helse','Sjampo, frisør, tannlege, apotek',800,'mat'],
- ['clothes','Klær og sko','Et par sko og en jakke i året blir fort 300 kr i måneden',1000,'mat'],
- ['transport','Transport','Buss, sykkel eller bil',800,'tr'],
- ['travel','Ferie og reiser','En ferietur til 10 000 kr i året er ca. 830 kr i måneden',800,'tr'],
- ['phone','Mobil og strømming','Mobilabonnement ca. 300 kr, strømmetjeneste ca. 130 kr',700,'fri'],
- ['fun','Fritid og uteliv','Treningssenter ca. 400 kr, kino ca. 150 kr',2500,'fri'],
- ['other','Gaver og uforutsett','Bursdager, jul og ting som går i stykker',1000,'fri']
+ ['rent','Husleie','Det du betaler for å bo',9500,'bo'],
+ ['power','Strøm og internett','Internett ca. 500 kr, strøm ofte 300 til 1 000 kr',500,'bo'],
+ ['insurance','Innboforsikring','Ca. 150 til 300 kr',200,'bo'],
+ ['home','Husholdning og møbler','Vaskemiddel, dopapir, kjøkkenutstyr og møbler. SIFO regner over 2 000 kr for en som bor alene.',1200,'bo'],
+ ['food','Mat og drikke','SIFO regner ca. 4 300 til 4 800 kr hvis du lager all maten selv',4800,'mat'],
+ ['care','Hygiene og helse','Sjampo, frisør, tannlege, apotek. SIFO: ca. 820 kr',850,'mat'],
+ ['clothes','Klær og sko','SIFO: ca. 1 100 kr. Et par sko og en jakke i året blir fort 300 kr i måneden.',1100,'mat'],
+ ['transport','Transport','Buss, sykkel eller bil',903,'tr'],
+ ['phone','Mobil og strømming','Mobilabonnement ca. 350 kr, hver strømmetjeneste ca. 130 til 200 kr',800,'fri'],
+ ['fun','Trening og uteliv','Treningssenter ca. 450 kr, kino ca. 160 kr, en kveld ute fort 500 kr',2500,'fri']
 ];
 // Forhåndsvalg per steg: [id, navn, beskrivelse, {verdier}]
 const PRESETS={
- bo:[['home','Bor hjemme','Du betaler litt til foreldrene for mat og husrom',{rent:3000,power:0,insurance:0}],
-     ['shared','Kollektiv','Deler en stor leilighet med to venner',{rent:6500,power:700,insurance:200}],
-     ['hybel','Hybel','Eget rom med lite kjøkken, ofte i kjeller',{rent:8500,power:600,insurance:250}],
-     ['alone','Leilighet alene','2-roms leilighet i Stavanger sentrum',{rent:13000,power:1500,insurance:400}]],
- mat:[['cheap','Sparsom','Matpakke, lager middag selv, kjøper klær på salg',{food:3200,care:500,clothes:500}],
-      ['normal','Vanlig','Mest mat hjemme, noen ganger takeaway',{food:4500,care:800,clothes:1000}],
-      ['lavish','Raus','Kafé, takeaway og nye klær ofte',{food:6500,care:1300,clothes:2000}]],
- tr:[['bike','Sykkel og gange','Sykkel hele året, buss når det regner mye',{transport:250}],
-     ['bus','Buss','Månedskort på bussen i Stavanger-området',{transport:800}],
-     ['car','Egen bil','Billån, forsikring, drivstoff og bompenger',{transport:5000}]],
- fri:[['calm','Rolig','Turer i naturen, film hjemme, billig mobilabonnement',{phone:400,fun:1000,other:700}],
-      ['active','Aktiv','Treningssenter, kino og kafé med venner',{phone:700,fun:2500,other:1000}],
-      ['party','Mye ute','Utesteder, konserter og festivaler',{phone:900,fun:4500,other:1300}]]
+ bo:[['home','Bor hjemme','Du betaler litt til foreldrene for mat og husrom',{rent:3000,power:0,insurance:0,home:300}],
+     ['shared','Kollektiv','Eget rom i en stor leilighet du deler med to venner',{rent:7500,power:700,insurance:200,home:1000}],
+     ['hybel','Hybel','Ett rom med lite kjøkken, ofte i kjeller, strøm ofte inkludert',{rent:9500,power:500,insurance:200,home:1200}],
+     ['alone','Leilighet alene','2-roms leilighet i Stavanger, ca. 13 500 kr for nye leieavtaler',{rent:13500,power:1500,insurance:250,home:2000}]],
+ mat:[['cheap','Sparsom','Matpakke, lager middag selv, kjøper klær på salg',{food:3600,care:600,clothes:600}],
+      ['normal','Vanlig','Omtrent som SIFOs budsjett. Mest mat hjemme.',{food:4800,care:850,clothes:1100}],
+      ['lavish','Raus','Kafé, takeaway og nye klær ofte',{food:7000,care:1300,clothes:2000}]],
+ tr:[['bike','Sykkel og gange','Sykkel hele året, noen bussturer når det regner mye',{transport:400}],
+     ['bus','Buss og tog','30-dagersbillett hos Kolumbus, 903 kr for én sone i 2026',{transport:903}],
+     ['car','Egen bil','Billån, forsikring, drivstoff eller strøm, bompenger og service',{transport:6000}]],
+ fri:[['calm','Rolig','Turer i naturen, film hjemme, billig mobilabonnement',{phone:450,fun:1000}],
+      ['active','Aktiv','Treningssenter, kino og kafé med venner',{phone:800,fun:2500}],
+      ['party','Mye ute','Uteliv, restaurant, konserter og festivaler',{phone:1000,fun:4500}]]
 };
 const GROUPS=['bo','mat','tr','fri'];
+// Andre utgifter: [navn, beløp, per, type]
+const OEX=[
+ ['Ferie',[['Sydentur med venner',9000,'år','ferie'],['Interrail i Europa',12000,'år','ferie'],['Hyttetur eller fjelltur',3000,'år','ferie'],['Storbyhelg',5000,'år','ferie']]],
+ ['Hobby',[['Fotball eller håndball, kontingent',3500,'år','hobby'],['Gaming, spill og utstyr',400,'mnd','hobby'],['Ridning',2500,'mnd','hobby'],['Musikk, instrument og kurs',700,'mnd','hobby'],['Foto, maling eller håndarbeid',300,'mnd','hobby'],['Festival eller konsert',3500,'år','hobby']]],
+ ['Dyr',[['Hund: fôr, forsikring og veterinær',1500,'mnd','dyr'],['Katt: fôr, sand og veterinær',600,'mnd','dyr']]],
+ ['Andre ting',[['Julegaver og bursdager',6000,'år','gave'],['Ny mobil hvert tredje år',4500,'år','annet'],['Ny PC hvert fjerde år',3000,'år','annet'],['Uforutsett, ting som går i stykker',500,'mnd','annet']]]
+];
+const ODEF=[['Ferie og reiser',10000,'år','ferie'],['Julegaver og bursdager',6000,'år','gave'],['Uforutsett, ting som går i stykker',500,'mnd','annet']];
+const oMonth=o=>o[2]==='år'?(+o[1]||0)/12:(+o[1]||0);
+const othersSum=p=>(p.others||[]).reduce((a,o)=>a+oMonth(o),0);
+const oKind=(p,k)=>(p.others||[]).filter(o=>o[3]===k).reduce((a,o)=>a+oMonth(o),0);
+// Studielån: annuitet over 20 år med Lånekassens flytende rente fra 1. januar 2026 (4,784 %)
+const loanMonth=d=>{const r=0.04784/12,n=240;return d>0?d*r/(1-(1+r)**-n):0};
+const expSum=p=>Object.values(p.exp).reduce((a,b)=>a+(+b||0),0)+othersSum(p)+loanMonth(+p.debt||0);
+const DEBT={Fagarbeider:0,Annet:0,Bachelor:380000,Master:517000};
+
 
 // Kvadratmeterpris for leiligheter (omtrent, brukt bolig 2026)
 const REGIONS=[['stavsentrum','Stavanger sentrum',60000],['stavanger','Stavanger, ytre bydeler (Madla, Hinna, Hundvåg)',48000],['sandnes','Sandnes',43000],['sola','Sola',46000],['randaberg','Randaberg',42000],['jaeren','Jæren (Bryne, Klepp, Time)',34000],['oslo','Oslo (til sammenligning)',95000],['bergen','Bergen (til sammenligning)',60000]];
 const HOMES=[['studio','Hybelleilighet','1 rom, ca. 30 m²',30,1.1,true],['two','2-roms leilighet','ca. 50 m²',50,1,true],['three','3-roms leilighet','ca. 70 m²',70,0.97,true],['town','Rekkehus','ca. 110 m²',110,0.8,false],['house','Enebolig','ca. 150 m²',150,0.7,false]];
 
-const DEF={v:2,step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[],bY:27500,bOn:false,bS:6000};
-function norm(d){const o=Object.assign(structuredClone(DEF),d);o.exp=Object.assign({},DEF.exp,d.exp||{});if(!d.v){o.step=({1:1,2:2,3:6,4:7})[d.step]||1;o.pre={}}o.v=2;if(!REGIONS.some(r=>r[0]===o.region))o.region='stavanger';return o}
+const DEF={v:3,debt:380000,others:ODEF.map(o=>[...o]),bA:'job',step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[],bY:27500};
+function norm(d){const o=Object.assign(structuredClone(DEF),d);
+ o.exp=Object.assign({},DEF.exp,d.exp||{});
+ if(!d.v){o.step=({1:1,2:2,3:7,4:8})[d.step]||1;o.pre={}}
+ else if(d.v<3){if(d.step>=6)o.step=d.step+1;o.pre={}}
+ if((d.v||0)<3){o.others=ODEF.map(x=>[...x]);if(d.bOn)o.bA=String(d.age)}
+ delete o.bOn;delete o.bS;
+ for(const k of Object.keys(o.exp))if(!EXP.some(e=>e[0]===k))delete o.exp[k];
+ o.v=3;if(!REGIONS.some(r=>r[0]===o.region))o.region='stavanger';return o}
 let S;
 try{const d=JSON.parse(localStorage.getItem('boligspar')||'null');S=d?norm(d):structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
 
@@ -382,20 +509,20 @@ function price(p=S){const c=+p.custom;return c>0?c:priceFor(p.region,p.home)}
 const RATE_BSU=0.053, BSU_YEAR=27500, BSU_MAX=300000;
 function model(p){
  const pr=price(p), fee=p.fee?pr*0.025:0;
- const loanCap=p.salary*5;
+ const loanCap=Math.max(0,p.salary*5-(+p.debt||0));
  const equity=Math.max(pr*0.10, pr-loanCap)+fee;
  const net=netMonth(p.salary)+(p.extra||0);
- const exp=Object.values(p.exp).reduce((a,b)=>a+(+b||0),0);
+ const exp=expSum(p);
  const monthly=net-exp;
  const wait=Math.max(0,(p.startAge-p.age))*12;
- const bY=Math.min(BSU_YEAR,+p.bsuYear||0), bS=Math.min(BSU_YEAR,+p.bsuSchool||0);
+ const bY=Math.min(BSU_YEAR,+p.bsuYear||0), bStart=p.bsuStart==null?p.startAge:+p.bsuStart;
  let bal=0,bsu=0,dep=0,schoolDep=0,taxBack=0,extraInt=0,m=0;
  const pts=[[0,0]];
  while(bal+bsu<equity && m<12*60){
-  const young=p.age+m/12<34, room=young?Math.max(0,BSU_MAX-dep):0;
+  const age=p.age+m/12, young=age<34, room=young&&bY>0&&age>=bStart?Math.max(0,BSU_MAX-dep):0;
   extraInt+=bsu*(RATE_BSU-RATE_SAVE)/12;
   bal*=1+RATE_SAVE/12; bsu*=1+RATE_BSU/12;
-  if(m<wait){const d=Math.min(bS/12,room);bsu+=d;dep+=d;schoolDep+=d}
+  if(m<wait){const d=Math.min(bY/12,room);bsu+=d;dep+=d;schoolDep+=d}
   else{const d=Math.min(bY/12,Math.max(0,monthly),room);bsu+=d;dep+=d;bal+=monthly-d+d*0.1;taxBack+=d*0.1}
   m++; if(m%3==0)pts.push([m,bal+bsu]);
   if(m>=wait&&monthly<=0&&bsu===0)break;
@@ -406,12 +533,13 @@ function model(p){
 
 const TIPS=[
  {id:'fun',t:'Halver uteliv og fritid',d:p=>`Spar ${kr(p.exp.fun/2)} i måneden ved å velge billigere aktiviteter`,ok:p=>p.exp.fun>0,ap:p=>{p.exp.fun/=2}},
- {id:'share',t:'Bo i kollektiv',d:p=>`Del bolig med venner og spar ca. ${kr(p.exp.rent-6500)} i måneden i husleie`,ok:p=>p.exp.rent>7000,ap:p=>{p.exp.rent=6500}},
- {id:'car',t:'Dropp bilen',d:p=>`Sykle og ta buss i stedet, og spar ca. ${kr(p.exp.transport-800)} i måneden`,ok:p=>p.exp.transport>1500,ap:p=>{p.exp.transport=800}},
+ {id:'share',t:'Bo i kollektiv',d:p=>`Del bolig med venner og spar ca. ${kr(p.exp.rent-7500)} i måneden i husleie`,ok:p=>p.exp.rent>8000,ap:p=>{p.exp.rent=7500}},
+ {id:'car',t:'Dropp bilen',d:p=>`Sykle og ta buss i stedet, og spar ca. ${kr(p.exp.transport-903)} i måneden`,ok:p=>p.exp.transport>1500,ap:p=>{p.exp.transport=903}},
  {id:'bsu',t:'Spar i BSU',d:()=>'Boligsparing for ungdom gir 10 % skattefradrag, opptil 2 750 kr i året, og bedre rente. Se fanen BSU for mer.',ok:p=>p.age<=33,ap:p=>{p.bsuYear=BSU_YEAR}},
  {id:'side',t:'Ta en helgejobb',d:()=>'En deltidsjobb ved siden av kan gi rundt 4 000 kr ekstra i måneden etter skatt',ok:()=>true,ap:p=>{p.extra=(p.extra||0)+4000}},
  {id:'subs',t:'Kutt i abonnementer og klær',d:p=>`Halver mobil, strømming og klær og spar ${kr((p.exp.phone+p.exp.clothes)/2)} i måneden`,ok:p=>p.exp.phone+p.exp.clothes>0,ap:p=>{p.exp.phone/=2;p.exp.clothes/=2}},
- {id:'travel',t:'Feriér i Norge',d:p=>`Halver reisebudsjettet og spar ${kr(p.exp.travel/2)} i måneden`,ok:p=>p.exp.travel>0,ap:p=>{p.exp.travel/=2}},
+ {id:'travel',t:'Feriér i Norge',d:p=>`Halver ferie og reiser og spar ${kr(oKind(p,'ferie')/2)} i måneden`,ok:p=>oKind(p,'ferie')>0,ap:p=>{p.others.forEach(o=>{if(o[3]==='ferie')o[1]/=2})}},
+ {id:'hobby',t:'Velg en billigere hobby',d:p=>`Halver hobbyutgiftene og spar ${kr(oKind(p,'hobby')/2)} i måneden`,ok:p=>oKind(p,'hobby')>0,ap:p=>{p.others.forEach(o=>{if(o[3]==='hobby')o[1]/=2})}},
  {id:'food',t:'Lag matpakke og planlegg middager',d:p=>`Kutt matbudsjettet med 20 %, det vil si ${kr(p.exp.food*0.2)} i måneden`,ok:p=>p.exp.food>0,ap:p=>{p.exp.food*=0.8}},
  {id:'smaller',t:'Velg en mindre bolig først',d:p=>{const i=HOMES.findIndex(h=>h[0]===p.home);return i>0?`Start med ${HOMES[i-1][1].toLowerCase()} i stedet, og bytt opp senere`:''},ok:p=>!(+p.custom)&&HOMES.findIndex(h=>h[0]===p.home)>0,ap:p=>{const i=HOMES.findIndex(h=>h[0]===p.home);p.home=HOMES[i-1][0]}},
  {id:'move',t:'Kjøp på Jæren',d:()=>'Boliger på Bryne, Klepp og Time er mye billigere enn i Stavanger, og toget tar deg inn til byen',ok:p=>!(+p.custom)&&p.region!=='jaeren',ap:p=>{p.region='jaeren'}},
@@ -459,127 +587,175 @@ function drawHomes(){
 }
 
 function fill(){
- $('bS').value=S.bS;$('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;
+ $('debt').value=S.debt;$('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;
  EXP.forEach(([id])=>$('e_'+id).value=S.exp[id]);
  $('region').value=S.region;$('custom').value=S.custom;$('fee').checked=S.fee;
 }
 
 function save(){try{localStorage.setItem('boligspar',JSON.stringify(S))}catch(e){}}
 
+const LOANC='#b8c2d1', ANNC='#f7a8c8';
+function ageStr(m){const t=Math.round(S.age*12+m),y=Math.floor(t/12),mo=t%12;return mo?`${y} år og ${mo} mnd`:`${y} år`}
+function othSig(){return S.others.map(o=>o[0]+o[2]).join('|')}
+let lastSig='';
+function drawOthers(force){
+ const sig=othSig();
+ if(force||sig!==lastSig){
+  lastSig=sig;
+  $('oRows').innerHTML=S.others.length?S.others.map((o,i)=>`<div class="orow"><div><strong>${esc(o[0])}</strong><small id="om_${i}"></small></div><span class="inp"><input id="oa_${i}" data-oi="${i}" type="number" inputmode="numeric" min="0" step="100" value="${Math.round(o[1])}" aria-label="Beløp for ${esc(o[0])}"><em>kr</em></span><select id="op_${i}" data-op="${i}" aria-label="Hvor ofte"><option value="år"${o[2]==='år'?' selected':''}>per år</option><option value="mnd"${o[2]==='mnd'?' selected':''}>per mnd</option></select><button class="x" data-ox="${i}" aria-label="Fjern ${esc(o[0])}">×</button></div>`).join(''):'<p class="note" style="margin:0">Ingen andre utgifter ennå. Trykk på et eksempel eller legg til en egen.</p>';
+ }
+ S.others.forEach((o,i)=>{const e=$('om_'+i);if(e)e.textContent=o[2]==='år'?`= ${kr(oMonth(o))} i måneden`:`= ${kr(o[1]*12)} i året`});
+ $('oEx').innerHTML=OEX.map(([g,list],gi)=>`<h4>${g}</h4><div class="chips">${list.map((x,i)=>`<button data-oe="${gi},${i}" aria-pressed="${S.others.some(o=>o[0]===x[0])}">${x[0]} <span>${x[1].toLocaleString('nb-NO')} kr/${x[2]}</span></button>`).join('')}</div>`).join('');
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
 function render(){
  const r=model(S);
- // nav
- for(let i=1;i<=8;i++){$('s'+i).classList.toggle('on',S.step===i);const n=$('n'+i);n.toggleAttribute('aria-current',S.step===i);if(S.step===i)n.setAttribute('aria-current','step');n.classList.toggle('done',i<S.step)}
+ for(let i=1;i<=9;i++){$('s'+i).classList.toggle('on',S.step===i);const n=$('n'+i);n.toggleAttribute('aria-current',S.step===i);if(S.step===i)n.setAttribute('aria-current','step');n.classList.toggle('done',i<S.step)}
  drawJobs();drawPresets();drawHomes();
- const t=tax(S.salary);
- $('sum1').innerHTML=`<div>Lønn per måned før skatt<b>${kr(S.salary/12)}</b></div><div>Omtrent skatt<b>${Math.round(t/S.salary*100||0)} %</b></div><div>Utbetalt per måned<b>${kr(r.net)}</b></div>`;
- // utgifter
- const max=Math.max(...EXP.map(e=>+S.exp[e[0]]||0),r.monthly,1);
- const rows=EXP.map(([id,l])=>[l,S.exp[id]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- $('expBars').innerHTML=rows.map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${v/max*100}%;background:var(--red)"></i><span class="t">${kr(v)}</span></div>`).join('')+
+ const t=tax(S.salary), lm=loanMonth(+S.debt||0);
+ $('sum1').innerHTML=`<div>Lønn per måned før skatt<b>${kr(S.salary/12)}</b></div><div>Omtrent skatt<b>${Math.round(t/S.salary*100||0)} %</b></div><div>Utbetalt per måned<b>${kr(r.net)}</b></div>${lm?`<div>Studielån per måned<b>${kr(lm)}</b></div>`:''}`;
+ $('debtNote').textContent=lm?`Studielånet koster ca. ${kr(lm)} i måneden i 20 år, med Lånekassens rente på ca. 4,8 % fra januar 2026. Til sammenligning var gjennomsnittlig studiegjeld etter fullført utdanning ca. 457 000 kr i 2024, og ca. 517 000 kr for master. Banken regner også med studielånet når den sjekker at du ikke låner mer enn fem ganger lønnen.`:'Uten studielån slipper du en fast utgift hver måned.';
+ // alle utgifter
+ const rows=[...EXP.map(([id,l])=>[l,+S.exp[id]||0]),...S.others.map(o=>[o[0],oMonth(o)]),...(lm?[['Studielån',lm]]:[])].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const max=Math.max(...rows.map(x=>x[1]),r.monthly,1);
+ $('expBars').innerHTML=rows.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><i style="width:${v/max*100}%;background:var(--red)"></i><span class="t">${kr(v)}</span></div>`).join('')+
   `<div class="bar" style="margin-top:6px"><strong>Til sparing</strong><i style="width:${Math.max(0,r.monthly)/max*100}%;background:var(--good)"></i><strong class="t">${kr(r.monthly)}</strong></div>`;
- const so=({bo:['bo'],mat:['bo','mat'],tr:['bo','mat','tr'],fri:GROUPS});
- const gs=g=>EXP.filter(e=>e[4]===g).reduce((a,e)=>a+(+S.exp[e[0]]||0),0);
- const GN={bo:'Bo',mat:'Mat og hverdag',tr:'Transport',fri:'Fritid'};
- GROUPS.forEach(g=>{const done=so[g].reduce((a,x)=>a+gs(x),0),left=r.net-done;
-  $('m_'+g).innerHTML=`<div>${GN[g]} per måned<b>${kr(gs(g))}</b></div><div>Utgifter så langt<b>${kr(done)}</b></div><div>${g==='fri'?'Igjen til sparing':'Igjen av lønnen'}<b class="${left<=0?'neg':''}">${kr(left)}</b></div>${g==='fri'?`<div>Andel av lønnen du sparer<b>${Math.round(Math.max(0,left)/r.net*100)} %</b></div>`:''}`});
- // bolig
+ const gs=g=>g==='ann'?othersSum(S):EXP.filter(e=>e[4]===g).reduce((a,e)=>a+(+S.exp[e[0]]||0),0);
+ const order=[...GROUPS,'ann'], GN={bo:'Bo',mat:'Mat og hverdag',tr:'Transport',fri:'Fritid',ann:'Annet'};
+ order.forEach((g,i)=>{const done=order.slice(0,i+1).reduce((a,x)=>a+gs(x),0)+lm,left=r.net-done,last=g==='ann';
+  $('m_'+g).innerHTML=`<div>${GN[g]} per måned<b>${kr(gs(g))}</b></div><div>Utgifter så langt${lm?', med studielån':''}<b>${kr(done)}</b></div><div>${last?'Igjen til sparing':'Igjen av lønnen'}<b class="${left<=0?'neg':''}">${kr(left)}</b></div>${last?`<div>Andel av lønnen du sparer<b>${Math.round(Math.max(0,left)/r.net*100)} %</b></div>`:''}`});
  $('sum3').innerHTML=`<div>Pris på boligen<b>${kr(r.pr)}</b></div><div>10 % egenkapital<b>${kr(r.pr*0.1)}</b></div>${r.fee?`<div>Dokumentavgift<b>${kr(r.fee)}</b></div>`:''}<div>Du må spare<b>${kr(r.equity)}</b></div>`;
- if(S.step===5)$('bud5').innerHTML=budget(S);
- if(S.step===7)result();
- if(S.step===8)bsuView();
+ if(S.step===6){$('bud6').innerHTML=budget(S);drawOthers()}
+ if(S.step===8)result();
+ if(S.step===9)bsuView();
  save();
 }
 
 const BG={bo:['Bo','#7cc8f2','Bo'],mat:['Mat og hverdag','#ffcf5c','Mat'],tr:['Transport','#ffa47e','Transport'],fri:['Fritid','#c7a6f5','Fritid']};
 function budget(p){
  const net=netMonth(p.salary)+(p.extra||0);
- const parts=GROUPS.map(g=>[...BG[g],EXP.filter(e=>e[4]===g).reduce((a,e)=>a+(+p.exp[e[0]]||0),0)]);
- const spent=parts.reduce((a,x)=>a+x[3],0), left=net-spent;
- const all=[...parts.map(x=>[x[0],x[1],x[3],x[2]]),['Til sparing','#5fd3a0',Math.max(0,left),'Sparing']].filter(x=>x[2]>0);
- const tot=Math.max(net,spent);
- const pc=v=>Math.round(v/net*100);
+ const parts=GROUPS.map(g=>[BG[g][0],BG[g][1],EXP.filter(e=>e[4]===g).reduce((a,e)=>a+(+p.exp[e[0]]||0),0),BG[g][2]]);
+ parts.push(['Ferie, hobby og annet',ANNC,othersSum(p),'Annet'],['Studielån',LOANC,loanMonth(+p.debt||0),'Lån']);
+ const spent=parts.reduce((a,x)=>a+x[2],0), left=net-spent;
+ const all=[...parts,['Til sparing','#5fd3a0',Math.max(0,left),'Sparing']].filter(x=>x[2]>0);
+ const tot=Math.max(net,spent), pc=v=>Math.round(v/net*100);
  return `<div class="stackbar" role="img" aria-label="Utbetalt lønn fordelt på utgifter og sparing">${all.map(([l,c,v,sh])=>`<div style="flex:0 0 ${v/tot*100}%;background:${c}">${v/tot>.15?`<span>${sh}</span><b>${pc(v)} %</b>`:''}</div>`).join('')}</div>
  <div class="blist">${all.map(([l,c,v])=>`<div style="background:${c}55;border-left:6px solid ${c}">${l}<b>${kr(v)}</b>${pc(v)} % av lønnen</div>`).join('')}${left<0?`<div style="background:#ffe1dc;border-left:6px solid var(--red)">Du bruker mer enn du tjener<b style="color:var(--red)">${kr(left)}</b>i måneden</div>`:''}</div>`;
 }
+
 function bsuView(){
  const ids=S.tips.filter(id=>id!=='bsu'&&TIPS.find(x=>x.id===id)?.ok(S));
  const p0=withTips(ids), p1=structuredClone(p0);
- p1.bsuYear=S.bY; p1.bsuSchool=S.bOn?S.bS:0;
+ const bStart=S.bA==='job'?S.startAge:Math.max(S.age,+S.bA);
+ p1.bsuYear=S.bY; p1.bsuStart=bStart;
  const a=model(p0), b=model(p1), young=S.age<=33;
  $('bYv').textContent=kr(S.bY)+' i året';
- $('bYc').innerHTML=[5000,10000,20000,27500].map(v=>`<button data-by="${v}" aria-pressed="${S.bY===v}">${v.toLocaleString('nb-NO')}</button>`).join('');
- $('bYn').textContent=`Det er ${kr(S.bY/12)} i måneden. Du sparer ${kr(Math.max(0,b.monthly))} i måneden totalt, så resten går på en vanlig sparekonto.`;
- $('bSw').style.display=S.bOn?'':'none';
- $('bOn').closest('.check').style.display=a.wait>0?'':'none';
- const d=isFinite(a.months)&&isFinite(b.months)?a.months-b.months:0, sp=r=>isFinite(r.months)?r.months-r.wait:Infinity;
+ $('bYc').innerHTML=[5000,10000,20000,27500].map(v=>`<button data-by="${v}" aria-pressed="${S.bY===v}">${v.toLocaleString('nb-NO')}${v===27500?' (maks)':''}</button>`).join('');
+ $('bYn').textContent=`Det er ${kr(S.bY/12)} i måneden.`;
+ const opts=[['job',`Når jeg begynner å jobbe (${S.startAge} år)`]];
+ for(let y=S.age;y<Math.min(S.startAge,34);y++)opts.push([String(y),y===S.age?`Nå, som ${y}-åring`:`Som ${y}-åring`]);
+ for(let y=S.startAge+1;y<=33;y++)opts.push([String(y),`Som ${y}-åring`]);
+ const sel=$('bA'),cur=opts.some(o=>o[0]===String(S.bA))?String(S.bA):'job';
+ sel.innerHTML=opts.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
+ const schoolY=Math.max(0,S.startAge-bStart);
+ $('bAn').textContent=bStart>33?'Du kan bare spare i BSU til og med året du fyller 33.'
+  :schoolY>0?`Da setter du inn ${kr(S.bY/12)} i måneden fra sommerjobb eller deltidsjobb i ${schoolY} år mens du går på skolen. Fra ${S.startAge} år tar du det fra lønnen.`
+  :bStart>S.startAge?`Da sparer du på en vanlig sparekonto de første ${bStart-S.startAge} årene, og i BSU fra du er ${bStart}.`
+  :`Du setter inn i BSU fra den første lønnen din.`;
+ const d=isFinite(a.months)&&isFinite(b.months)?a.months-b.months:0;
  if(!young){$('gLabel').textContent='BSU er for deg under 34 år';$('gBig').textContent='Ikke mulig';$('gText').textContent='Du kan bare spare i BSU til og med året du fyller 33.'}
  else if(!isFinite(a.months)&&!isFinite(b.months)){$('gLabel').textContent='Med dagens tall';$('gBig').textContent='Ingen sparing';$('gText').textContent='Du har ingenting igjen å spare hver måned. Gå tilbake og juster utgiftene.'}
- else{$('gLabel').textContent='Med BSU blir du ferdig';$('gBig').textContent=d>0?fmtTime(d)+' raskere':'Like raskt';
-  $('gText').innerHTML=`Du kan kjøpe når du er <strong>${ageAt(b.months)} år</strong>. Du får <strong>${kr(b.taxBack+b.extraInt)}</strong> ekstra fra staten og banken${d>0?'':', men spartiden din er så kort at det ikke blir en hel måned. BSU hjelper mest når du sparer lenge, for eksempel til en dyrere bolig, eller hvis du begynner allerede mens du går på skolen'}.`}
- const mx=Math.max(isFinite(sp(a))?sp(a):0,isFinite(sp(b))?sp(b):0,1);
- $('cmp').innerHTML=`<div style="color:var(--soft);font-size:14px;margin-top:8px">Hvor lenge du sparer etter at du begynner å jobbe</div>`+[['Uten BSU',a,'var(--line)','var(--ink)'],['Med BSU',b,'var(--good)','#fff']].map(([l,r,bg,c])=>`<div class="row"><strong>${l}</strong><i style="width:${isFinite(sp(r))?Math.max(sp(r)/mx*100,30):100}%;background:${bg};color:${c}">${fmtTime(sp(r))}</i></div>`).join('');
- $('bk').innerHTML=`<div>På BSU-kontoen når du kjøper<b>${kr(b.bsu)}</b></div><div>Skattefradrag totalt<b>${kr(b.taxBack)}</b></div><div>Ekstra renter med BSU<b>${kr(b.extraInt)}</b></div>${S.bOn&&b.schoolDep?`<div>Satt inn mens du går på skolen<b>${kr(b.schoolDep)}</b></div>`:''}`;
- $('bY').value=S.bY;$('bOn').checked=S.bOn;
+ else{$('gLabel').textContent='Med BSU kan du kjøpe';$('gBig').textContent=d>0?fmtTime(d)+' tidligere':'Like tidlig';
+  $('gText').innerHTML=`Uten BSU kan du kjøpe når du er <strong>${ageStr(a.months)}</strong>. Med BSU kan du kjøpe når du er <strong>${ageStr(b.months)}</strong>. Du får <strong>${kr(b.taxBack+b.extraInt)}</strong> ekstra fra staten og banken${b.schoolDep?`, og du har satt inn <strong>${kr(b.schoolDep)}</strong> fra deltidsjobb`:''}.${d>0?'':' BSU hjelper mest når du sparer lenge, eller begynner mens du går på skolen.'}`}
+ const mx=Math.max(isFinite(a.months)?a.months:0,isFinite(b.months)?b.months:0,1);
+ $('cmp').innerHTML=`<div style="color:var(--soft);font-size:14px;margin-top:8px">Tid fra i dag til du kan kjøpe. Grått er årene før du begynner å jobbe.</div>`+[['Uten BSU',a,'var(--line)','var(--ink)'],['Med BSU',b,'var(--good)','#fff']].map(([l,r,bg,c])=>{const w=isFinite(r.months)?r.months/mx*100:100,sw=r.wait/mx*100;return `<div class="row"><strong>${l}</strong><div style="position:relative;height:40px"><div style="position:absolute;inset:0 auto 0 0;width:${sw}%;background:#d5dbe5;border-radius:12px 0 0 12px"></div><i style="position:absolute;left:${sw}%;width:${Math.max(w-sw,0)}%;top:0;background:${bg};color:${c};border-radius:0 12px 12px 0;min-width:0;padding:0"></i><span style="position:absolute;right:8px;top:0;height:40px;display:flex;align-items:center;font-weight:800;white-space:nowrap">${isFinite(r.months)?ageStr(r.months):'Aldri'}</span></div></div>`}).join('');
+ $('bk').innerHTML=`<div>På BSU-kontoen når du kjøper<b>${kr(b.bsu)}</b></div><div>Skattefradrag totalt<b>${kr(b.taxBack)}</b></div><div>Ekstra renter med BSU<b>${kr(b.extraInt)}</b></div>${b.schoolDep?`<div>Satt inn mens du går på skolen<b>${kr(b.schoolDep)}</b></div>`:''}`;
+ $('bY').value=S.bY;
 }
+
+// Måneder til målet med fast månedlig sparing og rente
+function monthsTo(goal,m){const r=RATE_SAVE/12;if(m<=0)return Infinity;const n=Math.log(1+goal*r/m)/Math.log(1+r);return n>720?Infinity:Math.ceil(n)}
+function goalFor(home){const pr=priceFor(S.region,home),fee=S.fee?pr*0.025:0,cap=Math.max(0,S.salary*5-(+S.debt||0));return Math.max(pr*0.1,pr-cap)+fee}
+
 function result(){
  const base=model(S);
  const ids=S.tips.filter(id=>{const t=TIPS.find(x=>x.id===id);return t&&t.ok(S)});
  const p=withTips(ids), r=model(p);
  const reg=regionOf(p.region)[1].replace(/ \(.*\)$/,'').replace(', ytre bydeler',''), hm=+p.custom?'boligen din':homeOf(p.home)[1].toLowerCase();
- $('rLabel').textContent=isFinite(r.months)?(ids.length?'Med tiltakene dine kan du kjøpe om':'Du kan kjøpe boligen om'):'Med dagens tall';
- $('rTime').textContent=fmtTime(r.months);
+ $('rLabel').textContent=isFinite(r.months)?(ids.length?'Med tiltakene dine kan du kjøpe om':'Du kan kjøpe boligen om'):'Med disse tallene';
+ $('rTime').textContent=isFinite(r.months)?fmtTime(r.months):'Får ikke spart';
  $('rText').innerHTML=isFinite(r.months)
-  ?`${r.wait?`Etter utdanningen sparer du i <strong>${fmtTime(r.months-r.wait)}</strong>. `:''}Da er du <strong>${ageAt(r.months)} år</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm} ${+p.custom?'':'i '+reg} til ${kr(r.pr)}. Den gule delen av huset er det du sparer selv. Banken låner deg resten.${ids.length&&isFinite(base.months)?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
-  :`Utgiftene er like store som eller større enn lønnen, så du får ikke spart noe. Prøv tiltakene under, eller gå tilbake og juster utgiftene.`;
- // hus-illustrasjon med fyllnivå
- const frac=Math.min(1,r.equity/r.pr);
- const fy=190-170*frac;
+  ?`Da er du <strong>${ageStr(r.months)}</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm}${+p.custom?'':' i '+reg}.${r.wait?` Du sparer i ${fmtTime(r.months-r.wait)} etter at du begynner å jobbe.`:''}${ids.length&&isFinite(base.months)&&base.months>r.months?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
+  :`Utgiftene er like store som eller større enn lønnen. Dra i glidebryterne eller prøv tiltakene under.`;
+ const frac=Math.min(1,r.equity/r.pr), fy=190-170*frac;
  $('house').innerHTML=`<defs><clipPath id="hc"><path d="M30 190 V90 L130 20 L230 90 V190Z"/></clipPath></defs>
-  <ellipse cx="130" cy="192" rx="120" ry="7" fill="var(--line)"/>
-  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="var(--bg)" stroke="var(--fjord)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="#fff" stroke="var(--fjord)" stroke-width="6" stroke-linejoin="round"/>
   <rect x="0" y="${fy}" width="260" height="200" fill="var(--ochre)" clip-path="url(#hc)"/>
-  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="none" stroke="var(--fjord)" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M14 98 L130 12 L246 98" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="none" stroke="var(--fjord)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M14 98 L130 12 L246 98" fill="none" stroke="var(--red)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="110" y="128" width="40" height="62" rx="3" fill="var(--fjord)"/>
-  <rect x="54" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/><rect x="172" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/>
-  <rect x="72" y="62" width="116" height="26" rx="13" fill="var(--bg)" stroke="var(--line)"/><text x="130" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">Du sparer ${Math.round(frac*100)} %</text>`;
- // KPI
- const loan=r.pr-r.equity+r.fee, mr=RATE_LOAN/12, n=YEARS_LOAN*12;
- const pay=loan*mr/(1-(1+mr)**-n);
- $('kpis').innerHTML=`<div>Boligpris<b>${kr(r.pr)}</b></div><div>Du må spare<b>${kr(r.equity)}</b></div><div>Du sparer per måned<b>${kr(r.monthly)}</b></div><div>Boliglån<b>${kr(loan)}</b></div><div>Lån per måned etterpå<b>ca. ${kr(pay)}</b></div>`;
- // advarsel om gjeldsgrad
+  <text x="130" y="100" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${Math.round(frac*100)} %</text>`;
+ const loan=r.pr-r.equity+r.fee, mr=RATE_LOAN/12, n=YEARS_LOAN*12, pay=loan*mr/(1-(1+mr)**-n);
+ $('kpis').innerHTML=`<div>Boligpris<b>${kr(r.pr)}</b></div><div>Du må spare<b>${kr(r.equity)}</b></div><div>Du sparer i måneden<b>${kr(r.monthly)}</b></div><div>Lånet koster i måneden<b>ca. ${kr(pay)}</b></div>`;
  const need=r.pr*0.9;
  $('warn').innerHTML=need>r.loanCap
-  ?`<div class="warn"><strong>Banken låner deg maks fem ganger årslønnen, altså ${kr(r.loanCap)}.</strong>Med 10 % egenkapital må du låne ${kr(need)}. Derfor må du spare ${kr(r.pr-r.loanCap)} i stedet for ${kr(r.pr*0.1)}. Det er en av de største grunnene til at det tar lang tid.</div>`
-  :(pay>r.net*0.45?`<div class="warn"><strong>Lånet blir tungt å betjene.</strong>Lånet vil koste ca. ${kr(pay)} i måneden, som er ${Math.round(pay/r.net*100)} % av det du får utbetalt. Banken sjekker også at du tåler at renten stiger med 3 prosentpoeng.</div>`:'');
- // tidslinje
- const total=isFinite(r.months)?r.months:Math.max(r.wait,12);
- const w=r.wait/Math.max(total,1)*100;
- $('timeline').innerHTML=`<div class="track"></div>
-  ${r.wait?`<div class="seg" style="left:0;width:${w}%;background:var(--soft)"></div>`:''}
-  <div class="seg" style="left:${w}%;width:${isFinite(r.months)?100-w:0}%;background:var(--ochre)"></div>
-  <div class="mk" style="left:0;transform:none;text-align:left">I dag, ${S.age} år</div>
-  ${r.wait&&w>22?`<div class="mk b" style="left:${w/2}%">Utdanning, ${S.startAge-S.age} år</div>`:''}
-  ${isFinite(r.months)?`<div class="mk b" style="left:100%;transform:translateX(-100%);text-align:right">Sparing, ${fmtTime(r.months-r.wait)}</div>`:''}`;
- chart(r);
- $('budLead').textContent=`Du får utbetalt ${kr(r.net)} i måneden etter skatt.${ids.length?' Tiltakene du har krysset av er tatt med.':''}`;
- $('bud').innerHTML=budget(p);
- // tips
+  ?`<div class="warn"><strong>Banken låner deg maks ${kr(r.loanCap)}.</strong>Det er fem ganger årslønnen${+p.debt?', minus studiegjelden':''}. Derfor må du spare ${kr(r.pr-r.loanCap)} i stedet for ${kr(r.pr*0.1)}.</div>`
+  :(pay>r.net*0.45?`<div class="warn"><strong>Lånet blir tungt å betjene.</strong>Det koster ca. ${kr(pay)} i måneden, ${Math.round(pay/r.net*100)} % av det du får utbetalt.</div>`:'');
+ // live kontroller
+ const oth=expSum(S)-(+S.exp.rent||0)-loanMonth(+S.debt||0);
+ const set=(id,v,o,txt)=>{const e=$(id);if(document.activeElement!==e)e.value=v;$(o).textContent=txt};
+ set('lvSal',S.salary,'oSal',kr(S.salary));
+ set('lvRent',S.exp.rent,'oRent',kr(S.exp.rent));
+ set('lvOth',Math.round(oth),'oOth',kr(Math.round(oth/50)*50));
+ set('lvDebt',S.debt,'oDebt',kr(S.debt));
+ $('lvStart').min=S.age;set('lvStart',S.startAge,'oStart',S.startAge+' år');
+ if(!$('lvReg').options.length)$('lvReg').innerHTML=REGIONS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+ $('lvReg').value=S.region;
+ $('lvHome').innerHTML=HOMES.map(h=>`<button data-h="${h[0]}" aria-pressed="${S.home===h[0]&&!(+S.custom)}">${h[1]}</button>`).join('');
+ // tiltak
  const shown=TIPS.filter(t=>t.ok(S));
  const gains=shown.map(t=>{const m=model(withTips([t.id])).months;return isFinite(base.months)?(isFinite(m)?base.months-m:0):(isFinite(m)?-1:0)});
  $('tips').innerHTML=shown.map((t,i)=>{const g=gains[i];const label=g<0?'Gjør det mulig':g>0?`${fmtTime(g)} raskere`:'Liten effekt';
   return `<label class="tip"><input type="checkbox" data-t="${t.id}" id="t_${t.id}" ${ids.includes(t.id)?'checked':''}><strong>${t.t}</strong><span class="gain" style="${g===0?'color:var(--soft)':''}">${label}</span><small>${t.d(S)}</small></label>`}).join('');
+ timeline(r);
+ chart(r);
+ $('budLead').textContent=`Du får utbetalt ${kr(r.net)} i måneden etter skatt.${ids.length?' Tiltakene du har krysset av er tatt med.':''}`;
+ $('bud').innerHTML=budget(p);
+}
+
+function timeline(r){
+ const mine=Math.max(0,Math.round(r.monthly/500)*500);
+ const ages=[...new Set([S.age,18,20,22,25,30].filter(a=>a>=S.age&&a<=40))].sort((a,b)=>a-b);
+ const tA=S.tlA==='job'||S.tlA==null?S.startAge:Math.max(S.age,+S.tlA);
+ const amts=[3000,5000,10000,15000,20000];
+ const tM=S.tlM==='mine'||S.tlM==null?mine:+S.tlM;
+ $('tlReg').textContent=regionOf(S.region)[1].replace(/ \(.*\)$/,'').toLowerCase().replace(/^stavanger/,'Stavanger').replace(/^oslo/,'Oslo').replace(/^bergen/,'Bergen').replace(/^jæren/,'Jæren').replace(/^sandnes/,'Sandnes').replace(/^sola/,'Sola').replace(/^randaberg/,'Randaberg');
+ $('tlA').innerHTML=[`<button data-ta="job" aria-pressed="${S.tlA==='job'||S.tlA==null}">Når jeg får jobb (${S.startAge})</button>`,...ages.map(a=>`<button data-ta="${a}" aria-pressed="${String(S.tlA)===String(a)}">${a===S.age?'Nå, '+a:a} år</button>`)].join('');
+ $('tlM').innerHTML=[`<button data-tm="mine" aria-pressed="${S.tlM==='mine'||S.tlM==null}">Det jeg sparer (${mine.toLocaleString('nb-NO')} kr)</button>`,...amts.map(a=>`<button data-tm="${a}" aria-pressed="${String(S.tlM)===String(a)}">${a.toLocaleString('nb-NO')} kr</button>`)].join('');
+ const res=HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),tM);return [h,n,tA+n/12]});
+ const fin=res.filter(x=>isFinite(x[1]));
+ const maxA=Math.max(tA+2,...fin.map(x=>x[2]));
+ const span=maxA-tA, pos=a=>(a-tA)/span*100;
+ const sel=res.find(x=>x[0][0]===S.home)||res[1];
+ $('tlSay').innerHTML=isFinite(sel[1])?`Begynner du å spare <strong>${tM.toLocaleString('nb-NO')} kr i måneden som ${tA}-åring</strong>, kan du kjøpe ${sel[0][1].toLowerCase()} når du er <strong style="color:var(--red)">${Math.floor(sel[2])} år</strong>.`:`Med ${tM.toLocaleString('nb-NO')} kr i måneden når du ikke målet for ${sel[0][1].toLowerCase()}.`;
+ const cols=['#7cc8f2','#5fd3a0','#ffcf5c','#ffa47e','#f7a8c8'];
+ $('tl').innerHTML=res.map(([h,n,a],i)=>{const w=isFinite(n)?pos(a):100,lab=isFinite(n)?`${Math.floor(a)} år`:'Over 60 år',inside=w>45;
+  return `<div class="tlrow"><span style="${h[0]===S.home?'font-weight:800':''}">${h[1]}</span><div class="tltrack"><div class="tlbar" style="left:0;width:${Math.max(w,2)}%;background:${cols[i]}${h[0]===S.home?';box-shadow:inset 0 0 0 3px var(--fjord)':''}"></div><span class="tllab" style="${inside?`right:${100-w}%`:`left:${w}%`}">${lab}${isFinite(n)?` <span style="font-weight:500;color:var(--soft);margin-left:6px">${kr(goalFor(h[0]))}</span>`:''}</span></div></div>`}).join('')
+  +`<div class="tlaxis">${[0,.25,.5,.75,1].map(f=>`<span style="left:${f*100}%">${Math.round(tA+f*span)}</span>`).join('')}</div>`;
+ const rows=[...new Set([mine,...amts])].filter(x=>x>0).sort((a,b)=>a-b);
+ const shade=y=>y<=3?'#c9f2df':y<=6?'#fff0b3':y<=10?'#ffd9c7':'#e7e9ee';
+ $('mx').innerHTML=`<thead><tr><th>Sparer i måneden</th>${HOMES.map(h=>`<th>${h[1]}<br><span style="font-weight:500;color:var(--soft)">${mkr(priceFor(S.region,h[0]))}</span></th>`).join('')}</tr></thead><tbody>${rows.map(m=>`<tr class="${m===mine?'mine':''}"><th>${m.toLocaleString('nb-NO')} kr${m===mine?' (deg)':''}</th>${HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),m);const me=m===tM&&h[0]===S.home;return `<td class="${me?'me':''}" style="background:${isFinite(n)?shade(n/12):'#e7e9ee'}">${isFinite(n)?Math.floor(tA+n/12)+' år':'–'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 }
 
 function chart(r){
- const svg=$('chart'),W=svg.clientWidth||600,H=240,pl=64,pr=14,pt=16,pb=30;
+ const svg=$('chart'),W=svg.clientWidth||600,H=200,pl=56,pr=14,pt=22,pb=28;
  const pts=r.pts,mx=Math.max(pts[pts.length-1][0],12),my=Math.max(r.equity*1.1,pts[pts.length-1][1]);
  const X=m=>pl+m/mx*(W-pl-pr),Y=v=>pt+(1-v/my)*(H-pt-pb);
  const line=pts.map(([m,v],i)=>`${i?'L':'M'}${X(m).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
  const yt=[0,r.equity/2,r.equity];
  const yrs=Math.ceil(mx/12),step=yrs>12?4:yrs>6?2:1;
- let xt='';for(let y=0;y<=yrs;y+=step){const m=y*12;if(m<=mx)xt+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--soft)">${S.age+y} år</text>`}
+ let xt='';for(let y=0;y<=yrs;y+=step){const m=y*12;if(m<=mx)xt+=`<text x="${X(m)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--soft)">${S.age+y} år</text>`}
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.innerHTML=yt.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v>=1e6?(v/1e6).toFixed(1)+' mill':Math.round(v/1000)+' k'}</text>`).join('')
   +`<line x1="${pl}" x2="${W-pr}" y1="${Y(r.equity)}" y2="${Y(r.equity)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>`
@@ -587,34 +763,56 @@ function chart(r){
   +`<path d="${line} L${X(pts[pts.length-1][0])} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="var(--ochre)" opacity=".3"/>`
   +`<path d="${line}" fill="none" stroke="var(--ochre)" stroke-width="3"/>`+xt;
 }
-const ro=new ResizeObserver(()=>{if(S.step===7)chart(model(withTips(S.tips)))});ro.observe($('chart'));
+const ro=new ResizeObserver(()=>{if(S.step===8)chart(model(withTips(S.tips)))});ro.observe($('chart'));
+
+function scaleOther(v){
+ const keys=EXP.map(e=>e[0]).filter(k=>k!=='rent');
+ const old=keys.reduce((a,k)=>a+(+S.exp[k]||0),0)+othersSum(S);
+ if(old<=0){S.exp.food=v;return}
+ const f=v/old;
+ keys.forEach(k=>S.exp[k]=Math.round((+S.exp[k]||0)*f));
+ S.others.forEach(o=>o[1]=Math.round(o[1]*f));
+ GROUPS.forEach(g=>S.pre[g]='');lastSig='';
+}
 
 // Hendelser
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-t]');if(!b)return;
  if(b.dataset.c){S.cat=b.dataset.c;render()}
- else if(b.dataset.j){const j=JOBS.find(x=>x[1]===b.dataset.j);S.job=j[1];S.salary=j[2];S.startAge=Math.max(j[3],S.age);fill();render()}
+ else if(b.dataset.j){const j=JOBS.find(x=>x[1]===b.dataset.j);S.job=j[1];S.salary=j[2];S.startAge=Math.max(j[3],S.age);S.debt=j[4]??DEBT[j[0]]??0;fill();render()}
  else if(b.dataset.by){S.bY=+b.dataset.by;render()}
+ else if(b.dataset.ta){S.tlA=b.dataset.ta;render()}
+ else if(b.dataset.tm){S.tlM=b.dataset.tm;render()}
+ else if(b.dataset.oe){const [gi,i]=b.dataset.oe.split(',').map(Number),x=OEX[gi][1][i],k=S.others.findIndex(o=>o[0]===x[0]);if(k>=0)S.others.splice(k,1);else S.others.push([...x]);render()}
+ else if(b.dataset.ox){S.others.splice(+b.dataset.ox,1);render()}
  else if(b.dataset.p){const g=b.dataset.g,pr=PRESETS[g].find(x=>x[0]===b.dataset.p);Object.assign(S.exp,pr[3]);S.pre[g]=pr[0];fill();render()}
  else if(b.dataset.h){S.home=b.dataset.h;S.custom='';fill();render()}
  else if(b.dataset.s||b.dataset.go){S.step=+(b.dataset.s||b.dataset.go);render();scrollTo({top:document.querySelector('main').offsetTop-10,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- else if(b.id==='reset'){S=structuredClone(DEF);fill();render()}
+ else if(b.id==='reset'){S=structuredClone(DEF);lastSig='';fill();render()}
 });
+$('oForm').addEventListener('submit',e=>{e.preventDefault();const n=$('oName').value.trim(),a=+$('oAmt').value||0;if(!n)return $('oName').focus();S.others.push([n,a,$('oPer').value,'annet']);$('oName').value='';$('oAmt').value='';render();$('oName').focus()});
 document.addEventListener('input',e=>{
  const el=e.target,v=el.value;
  if(el.dataset.e){S.exp[el.dataset.e]=Math.max(0,+v||0);const g=EXP.find(x=>x[0]===el.dataset.e)[4];S.pre[g]=''}
+ else if(el.dataset.oi){S.others[+el.dataset.oi][1]=Math.max(0,+v||0)}
+ else if(el.dataset.op){S.others[+el.dataset.op][2]=v;lastSig=''}
  else if(el.dataset.t){S.tips=[...document.querySelectorAll('[data-t]:checked')].map(x=>x.dataset.t)}
- else if(['salary','age','startAge'].includes(el.id))S[el.id]=Math.max(0,+v||0);
+ else if(['salary','age','startAge','debt'].includes(el.id))S[el.id]=Math.max(0,+v||0);
+ else if(el.id==='lvSal')S.salary=+v;
+ else if(el.id==='lvRent'){S.exp.rent=+v;S.pre.bo=''}
+ else if(el.id==='lvOth')scaleOther(+v);
+ else if(el.id==='lvDebt')S.debt=+v;
+ else if(el.id==='lvStart')S.startAge=+v;
+ else if(el.id==='lvReg'||el.id==='region')S.region=v;
  else if(el.id==='bY')S.bY=+v;
- else if(el.id==='bS')S.bS=Math.min(27500,Math.max(0,+v||0));
- else if(el.id==='bOn')S.bOn=el.checked;
- else if(el.id==='region')S.region=v;
+ else if(el.id==='bA')S.bA=v;
  else if(el.id==='custom')S.custom=v;
  else if(el.id==='fee')S.fee=el.checked;
  else return;
+ if(el.id&&el.id.startsWith('lv'))fill();
  render();
 });
-document.addEventListener('change',e=>{if(e.target.id==='region'||e.target.id==='fee'){e.target.id==='region'?S.region=e.target.value:S.fee=e.target.checked;render()}});
+document.addEventListener('change',e=>{const id=e.target.id;if(['region','lvReg','fee','bA'].includes(id)||e.target.dataset.op!==undefined){if(id==='fee')S.fee=e.target.checked;else if(id==='bA')S.bA=e.target.value;else if(e.target.dataset.op!==undefined){S.others[+e.target.dataset.op][2]=e.target.value;lastSig=''}else S.region=e.target.value;fill();render()}});
 
 window.claude?.hot?.snapshot(()=>S);
 const start=d=>{if(d&&d.exp)S=norm(d);fill();render()};
