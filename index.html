@@ -213,6 +213,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    <div class="fields">
     <label class="f">Årslønn før skatt<small>Fylles inn fra yrket du velger</small><span class="inp"><input id="salary" type="number" inputmode="numeric" min="0" step="1000"><em>kr/år</em></span></label>
     <label class="f">Alderen din nå<span class="inp"><input id="age" type="number" inputmode="numeric" min="13" max="60"><em>år</em></span></label>
+    <label class="f">Sparepenger du har i dag <span style="font-weight:400;color:var(--soft)">(valgfritt)</span><small>F.eks. fra sommerjobb eller konfirmasjon. La stå tom hvis du ikke vet.</small><span class="inp"><input id="saved" type="number" inputmode="numeric" min="0" step="1000" placeholder="0"><em>kr</em></span></label>
     <label class="f">Studiegjeld når du er ferdig<small>Fylles inn fra utdanningen. Skriv 0 hvis du ikke tar opp lån.</small><span class="inp"><input id="debt" type="number" inputmode="numeric" min="0" step="10000"><em>kr</em></span></label>
     <label class="f">Alder når du starter i jobb<small>Typisk etter utdanningen</small><span class="inp"><input id="startAge" type="number" inputmode="numeric" min="16" max="60"><em>år</em></span></label>
    </div>
@@ -326,6 +327,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
      <label class="f" for="lvSal"><span class="lv">Årslønn<output id="oSal"></output></span></label><input type="range" id="lvSal" min="300000" max="1300000" step="10000">
      <label class="f" for="lvRent"><span class="lv">Husleie i måneden<output id="oRent"></output></span></label><input type="range" id="lvRent" min="0" max="20000" step="250">
      <label class="f" for="lvOth"><span class="lv">Andre utgifter i måneden<output id="oOth"></output></span></label><input type="range" id="lvOth" min="0" max="40000" step="250">
+     <label class="f" for="lvSaved"><span class="lv">Sparepenger i dag<output id="oSaved"></output></span></label><input type="range" id="lvSaved" min="0" max="300000" step="5000">
      <label class="f" for="lvDebt"><span class="lv">Studiegjeld<output id="oDebt"></output></span></label><input type="range" id="lvDebt" min="0" max="800000" step="10000">
      <label class="f" for="lvStart"><span class="lv">Begynner å jobbe som<output id="oStart"></output></span></label><input type="range" id="lvStart" min="16" max="40" step="1">
      <label class="f">Område<select id="lvReg"></select></label>
@@ -347,7 +349,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--fjord);margin:4px 0 
    <div class="tl" id="tl"></div>
    <h3 style="font-size:17px">Alder når du kan kjøpe, for ulike sparebeløp</h3>
    <div class="scroll"><table class="mx" id="mx"></table></div>
-   <p class="note">Eksemplene viser hva som skjer hvis du klarer å spare beløpet hver måned fra den alderen, for eksempel med deltidsjobb ved siden av skolen. Vi regner med ca. 4,5 % rente på sparepengene, og at banken låner deg maks fem ganger lønnen du valgte, minus studiegjelden.</p>
+   <p class="note">Eksemplene viser hva som skjer hvis du klarer å spare beløpet hver måned fra den alderen, i tillegg til sparepengene du har i dag, for eksempel med deltidsjobb ved siden av skolen. Du må ha fast jobb for å få boliglån, så du kan tidligst kjøpe når du begynner å jobbe. Vi regner med ca. 4,5 % rente på sparepengene, og at banken låner deg maks fem ganger lønnen du valgte, minus studiegjelden.</p>
 
    <div class="split" style="margin-top:8px">
     <div>
@@ -478,7 +480,7 @@ const DEBT={Fagarbeider:0,Annet:0,Bachelor:380000,Master:517000};
 const REGIONS=[['stavsentrum','Stavanger sentrum',60000],['stavanger','Stavanger, ytre bydeler (Madla, Hinna, Hundvåg)',48000],['sandnes','Sandnes',43000],['sola','Sola',46000],['randaberg','Randaberg',42000],['jaeren','Jæren (Bryne, Klepp, Time)',34000],['oslo','Oslo (til sammenligning)',95000],['bergen','Bergen (til sammenligning)',60000]];
 const HOMES=[['studio','Hybelleilighet','1 rom, ca. 30 m²',30,1.1,true],['two','2-roms leilighet','ca. 50 m²',50,1,true],['three','3-roms leilighet','ca. 70 m²',70,0.97,true],['town','Rekkehus','ca. 110 m²',110,0.8,false],['house','Enebolig','ca. 150 m²',150,0.7,false]];
 
-const DEF={v:3,debt:380000,others:ODEF.map(o=>[...o]),bA:'job',step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[],bY:27500};
+const DEF={v:3,saved:0,debt:380000,others:ODEF.map(o=>[...o]),bA:'job',step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),pre:{bo:'hybel',mat:'normal',tr:'bus',fri:'active'},region:'stavanger',home:'two',custom:'',fee:true,tips:[],bY:27500};
 function norm(d){const o=Object.assign(structuredClone(DEF),d);
  o.exp=Object.assign({},DEF.exp,d.exp||{});
  if(!d.v){o.step=({1:1,2:2,3:7,4:8})[d.step]||1;o.pre={}}
@@ -516,9 +518,9 @@ function model(p){
  const monthly=net-exp;
  const wait=Math.max(0,(p.startAge-p.age))*12;
  const bY=Math.min(BSU_YEAR,+p.bsuYear||0), bStart=p.bsuStart==null?p.startAge:+p.bsuStart;
- let bal=0,bsu=0,dep=0,schoolDep=0,taxBack=0,extraInt=0,m=0;
- const pts=[[0,0]];
- while(bal+bsu<equity && m<12*60){
+ let bal=Math.max(0,+p.saved||0),bsu=0,dep=0,schoolDep=0,taxBack=0,extraInt=0,m=0;
+ const pts=[[0,bal]];
+ while((bal+bsu<equity||m<wait) && m<12*60){
   const age=p.age+m/12, young=age<34, room=young&&bY>0&&age>=bStart?Math.max(0,BSU_MAX-dep):0;
   extraInt+=bsu*(RATE_BSU-RATE_SAVE)/12;
   bal*=1+RATE_SAVE/12; bsu*=1+RATE_BSU/12;
@@ -587,7 +589,7 @@ function drawHomes(){
 }
 
 function fill(){
- $('debt').value=S.debt;$('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;
+ $('debt').value=S.debt;$('saved').value=+S.saved?S.saved:'';$('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;
  EXP.forEach(([id])=>$('e_'+id).value=S.exp[id]);
  $('region').value=S.region;$('custom').value=S.custom;$('fee').checked=S.fee;
 }
@@ -668,14 +670,15 @@ function bsuView(){
  else if(!isFinite(a.months)&&!isFinite(b.months)){$('gLabel').textContent='Med dagens tall';$('gBig').textContent='Ingen sparing';$('gText').textContent='Du har ingenting igjen å spare hver måned. Gå tilbake og juster utgiftene.'}
  else{$('gLabel').textContent='Med BSU kan du kjøpe';$('gBig').textContent=d>0?fmtTime(d)+' tidligere':'Like tidlig';
   $('gText').innerHTML=`Uten BSU kan du kjøpe når du er <strong>${ageStr(a.months)}</strong>. Med BSU kan du kjøpe når du er <strong>${ageStr(b.months)}</strong>. Du får <strong>${kr(b.taxBack+b.extraInt)}</strong> ekstra fra staten og banken${b.schoolDep?`, og du har satt inn <strong>${kr(b.schoolDep)}</strong> fra deltidsjobb`:''}.${d>0?'':' BSU hjelper mest når du sparer lenge, eller begynner mens du går på skolen.'}`}
- const mx=Math.max(isFinite(a.months)?a.months:0,isFinite(b.months)?b.months:0,1);
+ const mx=Math.max(isFinite(a.months)?a.months:0,isFinite(b.months)?b.months:0,a.wait,1);
  $('cmp').innerHTML=`<div style="color:var(--soft);font-size:14px;margin-top:8px">Tid fra i dag til du kan kjøpe. Grått er årene før du begynner å jobbe.</div>`+[['Uten BSU',a,'var(--line)','var(--ink)'],['Med BSU',b,'var(--good)','#fff']].map(([l,r,bg,c])=>{const w=isFinite(r.months)?r.months/mx*100:100,sw=r.wait/mx*100;return `<div class="row"><strong>${l}</strong><div style="position:relative;height:40px"><div style="position:absolute;inset:0 auto 0 0;width:${sw}%;background:#d5dbe5;border-radius:12px 0 0 12px"></div><i style="position:absolute;left:${sw}%;width:${Math.max(w-sw,0)}%;top:0;background:${bg};color:${c};border-radius:0 12px 12px 0;min-width:0;padding:0"></i><span style="position:absolute;right:8px;top:0;height:40px;display:flex;align-items:center;font-weight:800;white-space:nowrap">${isFinite(r.months)?ageStr(r.months):'Aldri'}</span></div></div>`}).join('');
  $('bk').innerHTML=`<div>På BSU-kontoen når du kjøper<b>${kr(b.bsu)}</b></div><div>Skattefradrag totalt<b>${kr(b.taxBack)}</b></div><div>Ekstra renter med BSU<b>${kr(b.extraInt)}</b></div>${b.schoolDep?`<div>Satt inn mens du går på skolen<b>${kr(b.schoolDep)}</b></div>`:''}`;
  $('bY').value=S.bY;
 }
 
 // Måneder til målet med fast månedlig sparing og rente
-function monthsTo(goal,m){const r=RATE_SAVE/12;if(m<=0)return Infinity;const n=Math.log(1+goal*r/m)/Math.log(1+r);return n>720?Infinity:Math.ceil(n)}
+function monthsTo(goal,m,b0=0){const r=RATE_SAVE/12;if(b0>=goal)return 0;if(m<=0)return Infinity;const n=Math.log((goal*r+m)/(b0*r+m))/Math.log(1+r);return n>720?Infinity:Math.ceil(n)}
+const savedAt=a=>(+S.saved||0)*(1+RATE_SAVE/12)**(Math.max(0,a-S.age)*12);
 function goalFor(home){const pr=priceFor(S.region,home),fee=S.fee?pr*0.025:0,cap=Math.max(0,S.salary*5-(+S.debt||0));return Math.max(pr*0.1,pr-cap)+fee}
 
 function result(){
@@ -684,9 +687,9 @@ function result(){
  const p=withTips(ids), r=model(p);
  const reg=regionOf(p.region)[1].replace(/ \(.*\)$/,'').replace(', ytre bydeler',''), hm=+p.custom?'boligen din':homeOf(p.home)[1].toLowerCase();
  $('rLabel').textContent=isFinite(r.months)?(ids.length?'Med tiltakene dine kan du kjøpe om':'Du kan kjøpe boligen om'):'Med disse tallene';
- $('rTime').textContent=isFinite(r.months)?fmtTime(r.months):'Får ikke spart';
+ $('rTime').textContent=isFinite(r.months)?(r.months?fmtTime(r.months):'Nå'):'Får ikke spart';
  $('rText').innerHTML=isFinite(r.months)
-  ?`Da er du <strong>${ageStr(r.months)}</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm}${+p.custom?'':' i '+reg}.${r.wait?` Du sparer i ${fmtTime(r.months-r.wait)} etter at du begynner å jobbe.`:''}${ids.length&&isFinite(base.months)&&base.months>r.months?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
+  ?`Da er du <strong>${ageStr(r.months)}</strong> og har spart <strong>${kr(r.equity)}</strong>${+p.saved?` (du startet med ${kr(p.saved)})`:''} til ${hm}${+p.custom?'':' i '+reg}.${r.wait?(r.months===r.wait?' Du har nok egenkapital allerede, men du trenger fast jobb for å få boliglån.':` Du sparer i ${fmtTime(r.months-r.wait)} etter at du begynner å jobbe.`):''}${ids.length&&isFinite(base.months)&&base.months>r.months?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
   :`Utgiftene er like store som eller større enn lønnen. Dra i glidebryterne eller prøv tiltakene under.`;
  const frac=Math.min(1,r.equity/r.pr), fy=190-170*frac;
  $('house').innerHTML=`<defs><clipPath id="hc"><path d="M30 190 V90 L130 20 L230 90 V190Z"/></clipPath></defs>
@@ -709,6 +712,7 @@ function result(){
  set('lvRent',S.exp.rent,'oRent',kr(S.exp.rent));
  set('lvOth',Math.round(oth),'oOth',kr(Math.round(oth/50)*50));
  set('lvDebt',S.debt,'oDebt',kr(S.debt));
+ set('lvSaved',+S.saved||0,'oSaved',kr(+S.saved||0));
  $('lvStart').min=S.age;set('lvStart',S.startAge,'oStart',S.startAge+' år');
  if(!$('lvReg').options.length)$('lvReg').innerHTML=REGIONS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
  $('lvReg').value=S.region;
@@ -733,7 +737,7 @@ function timeline(r){
  $('tlReg').textContent=regionOf(S.region)[1].replace(/ \(.*\)$/,'').toLowerCase().replace(/^stavanger/,'Stavanger').replace(/^oslo/,'Oslo').replace(/^bergen/,'Bergen').replace(/^jæren/,'Jæren').replace(/^sandnes/,'Sandnes').replace(/^sola/,'Sola').replace(/^randaberg/,'Randaberg');
  $('tlA').innerHTML=[`<button data-ta="job" aria-pressed="${S.tlA==='job'||S.tlA==null}">Når jeg får jobb (${S.startAge})</button>`,...ages.map(a=>`<button data-ta="${a}" aria-pressed="${String(S.tlA)===String(a)}">${a===S.age?'Nå, '+a:a} år</button>`)].join('');
  $('tlM').innerHTML=[`<button data-tm="mine" aria-pressed="${S.tlM==='mine'||S.tlM==null}">Det jeg sparer (${mine.toLocaleString('nb-NO')} kr)</button>`,...amts.map(a=>`<button data-tm="${a}" aria-pressed="${String(S.tlM)===String(a)}">${a.toLocaleString('nb-NO')} kr</button>`)].join('');
- const res=HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),tM);return [h,n,tA+n/12]});
+ const res=HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),tM,savedAt(tA));return [h,n,Math.max(tA+n/12,S.startAge)]});
  const fin=res.filter(x=>isFinite(x[1]));
  const maxA=Math.max(tA+2,...fin.map(x=>x[2]));
  const span=maxA-tA, pos=a=>(a-tA)/span*100;
@@ -745,7 +749,7 @@ function timeline(r){
   +`<div class="tlaxis">${[0,.25,.5,.75,1].map(f=>`<span style="left:${f*100}%">${Math.round(tA+f*span)}</span>`).join('')}</div>`;
  const rows=[...new Set([mine,...amts])].filter(x=>x>0).sort((a,b)=>a-b);
  const shade=y=>y<=3?'#c9f2df':y<=6?'#fff0b3':y<=10?'#ffd9c7':'#e7e9ee';
- $('mx').innerHTML=`<thead><tr><th>Sparer i måneden</th>${HOMES.map(h=>`<th>${h[1]}<br><span style="font-weight:500;color:var(--soft)">${mkr(priceFor(S.region,h[0]))}</span></th>`).join('')}</tr></thead><tbody>${rows.map(m=>`<tr class="${m===mine?'mine':''}"><th>${m.toLocaleString('nb-NO')} kr${m===mine?' (deg)':''}</th>${HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),m);const me=m===tM&&h[0]===S.home;return `<td class="${me?'me':''}" style="background:${isFinite(n)?shade(n/12):'#e7e9ee'}">${isFinite(n)?Math.floor(tA+n/12)+' år':'–'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ $('mx').innerHTML=`<thead><tr><th>Sparer i måneden</th>${HOMES.map(h=>`<th>${h[1]}<br><span style="font-weight:500;color:var(--soft)">${mkr(priceFor(S.region,h[0]))}</span></th>`).join('')}</tr></thead><tbody>${rows.map(m=>`<tr class="${m===mine?'mine':''}"><th>${m.toLocaleString('nb-NO')} kr${m===mine?' (deg)':''}</th>${HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),m,savedAt(tA));const me=m===tM&&h[0]===S.home;return `<td class="${me?'me':''}" style="background:${isFinite(n)?shade(n/12):'#e7e9ee'}">${isFinite(n)?Math.floor(Math.max(tA+n/12,S.startAge))+' år':'–'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 }
 
 function chart(r){
@@ -797,11 +801,12 @@ document.addEventListener('input',e=>{
  else if(el.dataset.oi){S.others[+el.dataset.oi][1]=Math.max(0,+v||0)}
  else if(el.dataset.op){S.others[+el.dataset.op][2]=v;lastSig=''}
  else if(el.dataset.t){S.tips=[...document.querySelectorAll('[data-t]:checked')].map(x=>x.dataset.t)}
- else if(['salary','age','startAge','debt'].includes(el.id))S[el.id]=Math.max(0,+v||0);
+ else if(['salary','age','startAge','debt','saved'].includes(el.id))S[el.id]=Math.max(0,+v||0);
  else if(el.id==='lvSal')S.salary=+v;
  else if(el.id==='lvRent'){S.exp.rent=+v;S.pre.bo=''}
  else if(el.id==='lvOth')scaleOther(+v);
  else if(el.id==='lvDebt')S.debt=+v;
+ else if(el.id==='lvSaved')S.saved=+v;
  else if(el.id==='lvStart')S.startAge=+v;
  else if(el.id==='lvReg'||el.id==='region')S.region=v;
  else if(el.id==='bY')S.bY=+v;

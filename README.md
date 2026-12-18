@@ -6,7 +6,7 @@ En kalkulator for elever i videregående som viser hvor lenge det tar å spare 1
 
 ## Slik fungerer den
 
-1. **Yrke** – velg et yrke med typisk norsk lønn og studiegjeld, og legg inn alderen din og når du begynner å jobbe.
+1. **Yrke** – velg et yrke med typisk norsk lønn og studiegjeld, og legg inn alderen din, når du begynner å jobbe og eventuelt hvor mye du har spart i dag.
 2. **Bo** – bor du hjemme, i kollektiv, på hybel eller alene?
 3. **Mat** – mat, hygiene og klær.
 4. **Transport** – sykkel, buss eller egen bil.
