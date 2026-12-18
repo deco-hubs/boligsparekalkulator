@@ -6,10 +6,13 @@ En kalkulator for elever i videregående som viser hvor lenge det tar å spare 1
 
 ## Slik fungerer den
 
-1. **Yrke og lønn** – velg et yrke med typisk norsk lønn, og legg inn alder og sparepenger.
-2. **Utgifter** – legg inn hva du bruker hver måned (husleie, mat, transport, fritid og mer).
-3. **Bolig** – velg sted og boligtype, eller skriv inn din egen pris.
-4. **Resultat** – se hvor lenge du må spare, hvor gammel du er når du kan kjøpe, og hvilke endringer som får deg raskere i mål.
+1. **Yrke** – velg et yrke med typisk norsk lønn, og legg inn alder og sparepenger.
+2. **Bo** – bor du hjemme, i kollektiv, på hybel eller alene?
+3. **Mat** – mat, hygiene og klær.
+4. **Transport** – sykkel, buss eller egen bil, og ferie.
+5. **Fritid** – mobil, trening, uteliv og gaver.
+6. **Bolig** – velg område i Stavanger-regionen (eller Oslo og Bergen til sammenligning) og boligtype, eller skriv inn din egen pris.
+7. **Resultat** – se hvor lenge du må spare, hvor gammel du er når du kan kjøpe, og hvilke endringer som får deg raskere i mål.
 
 ## Om tallene
 
