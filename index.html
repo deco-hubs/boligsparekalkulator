@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparekalkulator for bolig</title>
+<meta name="claude:search" content="En steg-for-steg kalkulator for elever i videregående som regner ut hvor lenge det tar å spare 10 % egenkapital til egen bolig i Norge. Du velger yrke med typisk norsk lønn, legger inn utgifter og velger boligtype og sted, og får se spartid, alder ved kjøp og tiltak som gjør at du når målet raskere. Illustrert med fargerike norske trehus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a22);--ink:light-dark(#18181a,#eef1f3);--soft:light-dark(#5b5f66,#a9b3bb);--red:#a8322d;--fjord:light-dark(#123a52,#9cc7e0);--ochre:#e2a73a;--line:light-dark(#e4e2df,#253540);--panel:light-dark(#f6f3f0,#16252f);--good:light-dark(#1d7a4a,#6fd39d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--red);color:#fff;padding-bottom:0!important;position:relative;overflow:hidden}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;max-width:16ch}
+header p{margin:0;max-width:56ch;font-size:17px;opacity:.92}
+header svg{display:block;width:100%;height:auto;margin-top:18px}
+nav.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;padding:0;list-style:none}
+nav.steps button{flex:1 1 140px;min-height:48px;border:2px solid var(--line);background:var(--bg);color:var(--soft);font:600 15px Archivo,sans-serif;border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left}
+nav.steps button[aria-current=step]{border-color:var(--fjord);color:var(--ink);background:var(--panel)}
+nav.steps button.done{color:var(--ink)}
+nav.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);margin-right:8px;font-size:13px}
+nav.steps button[aria-current=step] b{background:var(--fjord);color:var(--bg)}
+nav.steps button.done b{background:var(--ochre);color:#18181a}
+section.step{display:none}section.step.on{display:block}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px}
+h3{font-size:20px;margin:28px 0 10px}
+.lead{color:var(--soft);margin:0 0 20px;max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.job,.home{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:64px}
+.job:hover,.home:hover{border-color:var(--soft)}
+.job[aria-pressed=true],.home[aria-pressed=true]{border-color:var(--red);background:var(--panel);box-shadow:inset 0 0 0 1px var(--red)}
+.job strong,.home strong{display:block;font-size:16px}
+.job span,.home span{color:var(--soft);font-size:14px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cats button{min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;font:500 15px Archivo,sans-serif;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--fjord);color:var(--bg);border-color:var(--fjord)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px 18px}
+label.f{display:block;font-weight:600;font-size:15px}
+label.f small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.inp{display:flex;align-items:center;border:2px solid var(--line);border-radius:10px;margin-top:6px;background:var(--bg)}
+.inp:focus-within{border-color:var(--fjord)}
+.inp input,select{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:16px Archivo,sans-serif;padding:11px 12px;min-height:44px;outline:none}
+.inp em{font-style:normal;color:var(--soft);padding-right:12px;font-size:14px;white-space:nowrap}
+select{border:2px solid var(--line);border-radius:10px;margin-top:6px;background:var(--bg)}
+select:focus{border-color:var(--fjord)}
+.sum{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--panel);display:flex;flex-wrap:wrap;gap:12px 36px;align-items:baseline}
+.sum div{font-size:14px;color:var(--soft)}
+.sum b{display:block;font-size:clamp(22px,3vw,30px);color:var(--ink);font-weight:800;line-height:1.15}
+.sum b.neg{color:var(--red)}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--fjord)}
+.bar .t{text-align:right;font-variant-numeric:tabular-nums}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:2px solid var(--fjord);background:var(--fjord);color:var(--bg);font:700 16px Archivo,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fjord)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px}
+.check input{width:22px;height:22px;margin-top:1px;accent-color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--panel);border-radius:16px;padding:clamp(18px,3vw,30px)}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(44px,8vw,76px);font-weight:800;line-height:1;color:var(--red)}
+.hero p{margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:18px}
+.kpis div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}
+.kpis b{display:block;font-size:22px;color:var(--ink)}
+.warn{margin-top:18px;padding:14px 16px;border-radius:12px;border:2px solid var(--ochre);font-size:15px}
+.warn strong{display:block}
+.tips{display:grid;gap:10px}
+.tip{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.tip:has(input:checked){border-color:var(--good);background:var(--panel)}
+.tip input{width:22px;height:22px;accent-color:var(--good);grid-row:span 2}
+.tip strong{font-size:16px}
+.tip .gain{font-weight:800;color:var(--good);white-space:nowrap;text-align:right;grid-row:span 2}
+.tip small{color:var(--soft);font-size:14px;grid-column:2}
+.timeline{position:relative;margin:30px 0 8px;height:58px}
+.timeline .track{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:var(--line)}
+.timeline .seg{position:absolute;top:22px;height:12px;border-radius:6px}
+.timeline .mk{position:absolute;top:0;transform:translateX(-50%);font-size:13px;white-space:nowrap;text-align:center}
+.timeline .mk.b{top:38px}
+svg#chart{width:100%;height:240px;display:block}
+.note{font-size:13px;color:var(--soft);margin-top:14px;max-width:80ch}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px;max-width:80ch}
+@media(prefers-reduced-motion:no-preference){.bar i,.timeline .seg{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Hvor lenge må du spare til egen bolig?</h1>
+  <p>Velg yrke, legg inn utgiftene dine og finn drømmeboligen. Så regner vi ut hvor lenge det tar å spare de 10 prosentene banken krever i egenkapital.</p>
+ </div>
+ <svg viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8322d"/><stop offset="1" stop-color="#b9443b"/></linearGradient></defs>
+  <path d="M0 110 C180 60 330 70 470 95 S760 55 900 80 1100 70 1200 60 V170 H0Z" fill="#8f2924"/>
+  <path d="M0 140 C200 118 420 128 600 132 S980 118 1200 126 V170 H0Z" fill="#123a52"/>
+  <g id="row"></g>
+  <path d="M0 160 H1200 V170 H0Z" fill="#0c2a3c"/>
+ </svg>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <nav class="steps" aria-label="Steg">
+   <button id="n1" data-s="1"><b>1</b>Yrke og lønn</button>
+   <button id="n2" data-s="2"><b>2</b>Utgifter</button>
+   <button id="n3" data-s="3"><b>3</b>Bolig</button>
+   <button id="n4" data-s="4"><b>4</b>Resultat</button>
+  </nav>
+
+  <!-- STEG 1 -->
+  <section class="step" id="s1">
+   <h2>Hva vil du jobbe med?</h2>
+   <p class="lead">Lønningene er omtrentlige gjennomsnitt for heltid i Norge. Du kan justere lønnen selv hvis du vet mer.</p>
+   <div class="cats" id="cats"></div>
+   <div class="grid" id="jobs"></div>
+   <h3>Om deg</h3>
+   <div class="fields">
+    <label class="f">Årslønn før skatt<small>Fylles inn fra yrket du velger</small><span class="inp"><input id="salary" type="number" inputmode="numeric" min="0" step="1000"><em>kr/år</em></span></label>
+    <label class="f">Alderen din nå<span class="inp"><input id="age" type="number" inputmode="numeric" min="13" max="60"><em>år</em></span></label>
+    <label class="f">Alder når du starter i jobb<small>Typisk etter utdanningen</small><span class="inp"><input id="startAge" type="number" inputmode="numeric" min="16" max="60"><em>år</em></span></label>
+    <label class="f">Sparepenger du har allerede<small>F.eks. fra sommerjobb eller konfirmasjon</small><span class="inp"><input id="saved" type="number" inputmode="numeric" min="0" step="1000"><em>kr</em></span></label>
+   </div>
+   <div class="sum" id="sum1"></div>
+   <div class="nav"><span></span><button class="btn" data-go="2">Neste: utgifter</button></div>
+  </section>
+
+  <!-- STEG 2 -->
+  <section class="step" id="s2">
+   <h2>Hva bruker du penger på hver måned?</h2>
+   <p class="lead">Tenk deg at du bor for deg selv og har jobben du valgte. Tallene er fylt inn med vanlige beløp for en voksen som bor alene, inspirert av SIFOs referansebudsjett. Endre dem så de passer deg.</p>
+   <div class="split">
+    <div class="fields" id="exp"></div>
+    <div>
+     <h3 style="margin-top:0">Slik fordeler lønnen seg</h3>
+     <div class="bars" id="expBars"></div>
+    </div>
+   </div>
+   <div class="sum" id="sum2"></div>
+   <div class="nav"><button class="btn ghost" data-go="1">Tilbake</button><button class="btn" data-go="3">Neste: velg bolig</button></div>
+  </section>
+
+  <!-- STEG 3 -->
+  <section class="step" id="s3">
+   <h2>Hvilken bolig drømmer du om?</h2>
+   <p class="lead">Velg sted og type bolig. Prisene er omtrentlige for en brukt bolig i 2026.</p>
+   <div class="fields">
+    <label class="f">Hvor vil du bo?<select id="region"></select></label>
+    <label class="f">Eller skriv inn din egen pris<small>La stå tom for å bruke anslaget</small><span class="inp"><input id="custom" type="number" inputmode="numeric" min="0" step="10000" placeholder="F.eks. 3 500 000"><em>kr</em></span></label>
+   </div>
+   <h3>Type bolig</h3>
+   <div class="grid" id="homes"></div>
+   <label class="check"><input type="checkbox" id="fee"><span><strong>Ta med dokumentavgift (2,5 %)</strong><br><span style="color:var(--soft)">Du betaler dokumentavgift til staten når du kjøper en selveierbolig. For borettslag og nye boliger slipper du den.</span></span></label>
+   <div class="sum" id="sum3"></div>
+   <div class="nav"><button class="btn ghost" data-go="2">Tilbake</button><button class="btn" data-go="4">Se resultatet</button></div>
+  </section>
+
+  <!-- STEG 4 -->
+  <section class="step" id="s4">
+   <div class="hero">
+    <div>
+     <div style="color:var(--soft);font-weight:600" id="rLabel">Du kan kjøpe boligen om</div>
+     <div class="big" id="rTime"></div>
+     <p id="rText"></p>
+    </div>
+    <svg id="house" viewBox="0 0 260 200" role="img" aria-label="Boligen fylles opp etter hvert som du sparer"></svg>
+   </div>
+   <div class="kpis" id="kpis"></div>
+   <div id="warn"></div>
+
+   <h3>Fra i dag til nøkkeloverlevering</h3>
+   <div class="timeline" id="timeline"></div>
+
+   <h3>Slik vokser sparepengene</h3>
+   <svg id="chart" role="img" aria-label="Sparepenger over tid mot målet"></svg>
+
+   <h3>Hva kan du endre for å nå målet raskere?</h3>
+   <p class="lead" style="margin-bottom:12px">Kryss av for tiltakene du vil prøve. Tallet til høyre viser hvor mye raskere du blir ferdig med hvert tiltak alene. Resultatet øverst viser alle tiltakene du har krysset av, samlet.</p>
+   <div class="tips" id="tips"></div>
+   <div class="nav"><button class="btn ghost" data-go="3">Tilbake</button><button class="btn ghost" id="reset">Begynn på nytt</button></div>
+  </section>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p><strong>Om tallene.</strong> Lønningene er omtrentlige månedslønninger for heltid, rundet av og basert på SSBs lønnsstatistikk. Skatten er et forenklet anslag med 2026-satser (22 % alminnelig inntekt, 7,6 % trygdeavgift, trinnskatt, minstefradrag og personfradrag). Boligprisene er omtrentlige kvadratmeterpriser for brukte boliger. Egenkapitalkravet er 10 % av kjøpesummen, og banken kan som hovedregel låne deg maks fem ganger årslønnen din (boliglånsforskriften).</p>
+  <p>Kalkulatoren tar ikke med lønnsvekst, prisstigning på boliger eller skatt på renter. Det er et verktøy for å lære og planlegge, ikke økonomisk rådgivning.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
+const mkr=n=>(n/1e6).toLocaleString('nb-NO',{maximumFractionDigits:1})+' mill. kr';
+
+// Yrker: årslønn (omtrent, heltid), typisk alder ved jobbstart
+const JOBS=[
+ ['Fagarbeider','Butikkmedarbeider',450000,18],['Fagarbeider','Frisør',440000,19],['Fagarbeider','Kokk',500000,19],
+ ['Fagarbeider','Helsefagarbeider',520000,19],['Fagarbeider','Barne- og ungdomsarbeider',490000,19],['Fagarbeider','Tømrer',580000,19],
+ ['Fagarbeider','Elektriker',620000,20],['Fagarbeider','Rørlegger',610000,20],['Fagarbeider','Bilmekaniker',560000,19],
+ ['Fagarbeider','Lastebilsjåfør',560000,19],['Fagarbeider','Industrimekaniker',620000,19],['Fagarbeider','Automatiker',640000,20],
+ ['Bachelor','Sykepleier',640000,22],['Bachelor','Lærer',650000,24],['Bachelor','Barnehagelærer',590000,22],
+ ['Bachelor','Politi',620000,22],['Bachelor','Vernepleier',600000,22],['Bachelor','Journalist',680000,22],
+ ['Master','Ingeniør',800000,24],['Master','Utvikler / IT',820000,23],['Master','Økonom',850000,24],
+ ['Master','Psykolog',780000,25],['Master','Advokat',900000,25],['Master','Arkitekt',740000,25],['Master','Lege',1000000,25],
+ ['Annet','Militær (vervet)',520000,19],['Annet','Selger',600000,19],['Annet','Kontormedarbeider',530000,19]
+];
+const CATS=['Alle','Fagarbeider','Bachelor','Master','Annet'];
+
+const EXP=[
+ ['rent','Husleie','Leie av hybel eller leilighet',11000],
+ ['power','Strøm og internett','',1500],
+ ['food','Mat og drikke','Dagligvarer',4500],
+ ['transport','Transport','Kollektivkort eller bilkostnader',900],
+ ['phone','Mobil og abonnementer','Mobil, strømming, musikk',800],
+ ['clothes','Klær og sko','',1000],
+ ['care','Hygiene og helse','Frisør, tannlege, apotek',800],
+ ['fun','Fritid og uteliv','Trening, kino, kafé, fest',2500],
+ ['insurance','Forsikring','Innbo og reise',400],
+ ['other','Annet','Gaver, ferie, uforutsett',1500]
+];
+
+// Kvadratmeterpris for leiligheter (omtrent, brukt bolig 2026)
+const REGIONS=[['oslo','Oslo',95000],['bergen','Bergen',60000],['trondheim','Trondheim',62000],['stavanger','Stavanger',53000],['drammen','Drammen',52000],['tromso','Tromsø',55000],['kristiansand','Kristiansand',45000],['bodo','Bodø',48000],['town','Mindre by eller tettsted',32000]];
+const HOMES=[['studio','Hybelleilighet','1 rom, ca. 30 m²',30,1.1,true],['two','2-roms leilighet','ca. 50 m²',50,1,true],['three','3-roms leilighet','ca. 70 m²',70,0.97,true],['town','Rekkehus','ca. 110 m²',110,0.8,false],['house','Enebolig','ca. 150 m²',150,0.7,false]];
+
+const DEF={step:1,cat:'Alle',job:'Sykepleier',salary:640000,age:17,startAge:22,saved:15000,exp:Object.fromEntries(EXP.map(e=>[e[0],e[3]])),region:'trondheim',home:'two',custom:'',fee:true,tips:[]};
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('boligspar')||'{}'))}catch(e){S=structuredClone(DEF)}
+
+const RATE_SAVE=0.045, RATE_LOAN=0.052, YEARS_LOAN=25;
+
+function tax(g){
+ const min=Math.min(g*0.46,95700);
+ let t=Math.max(0,g-min-114540)*0.22+g*0.076;
+ const tr=[[226100,.017],[318300,.04],[725050,.137],[980100,.168],[1467200,.178]];
+ tr.forEach(([th,r],i)=>{const up=tr[i+1]?tr[i+1][0]:Infinity;t+=Math.max(0,Math.min(g,up)-th)*r});
+ return t;
+}
+const netMonth=g=>(g-tax(g))/12;
+const regionOf=id=>REGIONS.find(r=>r[0]===id)||REGIONS[0];
+const homeOf=id=>HOMES.find(h=>h[0]===id)||HOMES[1];
+function priceFor(region,home){const r=regionOf(region),h=homeOf(home);return Math.round(r[2]*h[3]*h[4]/10000)*10000}
+function price(p=S){const c=+p.custom;return c>0?c:priceFor(p.region,p.home)}
+
+// Kjernemodell: returnerer måneder fra i dag til målet
+function model(p){
+ const pr=price(p), fee=p.fee?pr*0.025:0;
+ const loanCap=p.salary*5;
+ const equity=Math.max(pr*0.10, pr-loanCap)+fee;
+ const net=netMonth(p.salary)+(p.extra||0);
+ const exp=Object.values(p.exp).reduce((a,b)=>a+(+b||0),0);
+ const monthly=net-exp+(p.bsu||0);
+ const wait=Math.max(0,(p.startAge-p.age))*12;
+ let bal=+p.saved||0, m=0;
+ const pts=[[0,bal]];
+ for(let i=0;i<wait;i++){bal*=1+RATE_SAVE/12;m++;if(i%3==2)pts.push([m,bal])}
+ const startBal=bal;
+ if(monthly<=0 && bal<equity) return {pr,fee,equity,net,exp,monthly,months:Infinity,pts,wait,loanCap};
+ while(bal<equity && m<12*80){bal=bal*(1+RATE_SAVE/12)+monthly;m++;if(m%3==0)pts.push([m,bal])}
+ pts.push([m,bal]);
+ return {pr,fee,equity,net,exp,monthly,months:bal>=equity?m:Infinity,pts,wait,loanCap,startBal};
+}
+
+const TIPS=[
+ {id:'fun',t:'Halver uteliv og fritid',d:p=>`Spar ${kr(p.exp.fun/2)} i måneden ved å velge billigere aktiviteter`,ok:p=>p.exp.fun>0,ap:p=>{p.exp.fun/=2}},
+ {id:'share',t:'Bo i kollektiv',d:p=>`Del bolig med venner og spar ca. ${kr(p.exp.rent*0.35)} i husleie`,ok:p=>p.exp.rent>4000,ap:p=>{p.exp.rent*=0.65}},
+ {id:'bsu',t:'Spar i BSU',d:()=>'Boligsparing for ungdom gir 10 % skattefradrag, opptil 2 750 kr i året, og ekstra god rente',ok:p=>p.age<=33,ap:p=>{p.bsu=2750/12+400}},
+ {id:'side',t:'Ta en helgejobb',d:()=>'En deltidsjobb ved siden av kan gi rundt 4 000 kr ekstra i måneden etter skatt',ok:()=>true,ap:p=>{p.extra=(p.extra||0)+4000}},
+ {id:'subs',t:'Kutt i abonnementer og klær',d:p=>`Halver mobil, strømming og klær og spar ${kr((p.exp.phone+p.exp.clothes)/2)} i måneden`,ok:p=>p.exp.phone+p.exp.clothes>0,ap:p=>{p.exp.phone/=2;p.exp.clothes/=2}},
+ {id:'food',t:'Lag matpakke og planlegg middager',d:p=>`Kutt matbudsjettet med 20 %, det vil si ${kr(p.exp.food*0.2)} i måneden`,ok:p=>p.exp.food>0,ap:p=>{p.exp.food*=0.8}},
+ {id:'smaller',t:'Velg en mindre bolig først',d:p=>{const i=HOMES.findIndex(h=>h[0]===p.home);return i>0?`Start med ${HOMES[i-1][1].toLowerCase()} i stedet, og bytt opp senere`:''},ok:p=>!(+p.custom)&&HOMES.findIndex(h=>h[0]===p.home)>0,ap:p=>{const i=HOMES.findIndex(h=>h[0]===p.home);p.home=HOMES[i-1][0]}},
+ {id:'move',t:'Kjøp i en mindre by',d:()=>'Boliger er mye billigere utenfor de store byene',ok:p=>!(+p.custom)&&p.region!=='town',ap:p=>{p.region='town'}},
+ {id:'borett',t:'Kjøp i borettslag',d:p=>`Slipp dokumentavgiften på ${kr(price(p)*0.025)}`,ok:p=>p.fee,ap:p=>{p.fee=false}}
+];
+function withTips(ids){const p=structuredClone(S);ids.forEach(id=>{const t=TIPS.find(x=>x.id===id);if(t&&t.ok(S))t.ap(p)});return p}
+
+function fmtTime(m){
+ if(!isFinite(m))return 'Aldri';
+ const y=Math.floor(m/12),mo=m%12;
+ if(y===0)return `${mo} mnd`;
+ return mo?`${y} år og ${mo} mnd`:`${y} år`;
+}
+function ageAt(m){const a=S.age+m/12;return Math.floor(a)}
+
+// Header: rad med norske trehus
+(function(){
+ const cols=['#f2ede4','#e2a73a','#5d7f8a','#f2ede4','#7a2420','#e2a73a','#f2ede4','#3c5f4c','#d9cfc0','#e2a73a','#f2ede4','#5d7f8a'];
+ let x=20,out='';
+ cols.forEach((c,i)=>{
+  const w=70+((i*37)%40),h=55+((i*23)%35),base=150;
+  const top=base-h, roof=top-w*0.42;
+  out+=`<g><path d="M${x-4} ${top} L${x+w/2} ${roof} L${x+w+4} ${top}Z" fill="#2a2522"/><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w*0.6}" y="${top}" width="${w*0.4}" height="${h}" fill="#000" opacity=".1"/>`;
+  for(let k=0;k<2;k++)out+=`<rect x="${x+w*0.16+k*w*0.42}" y="${top+h*0.2}" width="${w*0.2}" height="${h*0.24}" fill="#fff" stroke="#2a2522" stroke-width="2"/>`;
+  out+=`<rect x="${x+w*0.4}" y="${base-h*0.36}" width="${w*0.2}" height="${h*0.36}" fill="#2a2522"/></g>`;
+  x+=w+18;
+ });
+ $('row').innerHTML=out;
+})();
+
+// Bygg skjema
+$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');
+$('exp').innerHTML=EXP.map(([id,l,s])=>`<label class="f">${l}${s?`<small>${s}</small>`:''}<span class="inp"><input id="e_${id}" data-e="${id}" type="number" inputmode="numeric" min="0" step="100"><em>kr/mnd</em></span></label>`).join('');
+$('region').innerHTML=REGIONS.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
+
+function drawJobs(){
+ document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.cat));
+ $('jobs').innerHTML=JOBS.filter(j=>S.cat==='Alle'||j[0]===S.cat).map(j=>`<button class="job" data-j="${j[1]}" aria-pressed="${S.job===j[1]}"><strong>${j[1]}</strong><span>ca. ${Math.round(j[2]/12/1000)} 000 kr/mnd · ${j[0]}</span></button>`).join('');
+}
+function drawHomes(){
+ $('homes').innerHTML=HOMES.map(h=>`<button class="home" data-h="${h[0]}" aria-pressed="${S.home===h[0]&&!(+S.custom)}"><strong>${h[1]}</strong><span>${h[2]}<br>ca. ${mkr(priceFor(S.region,h[0]))}</span></button>`).join('');
+}
+
+function fill(){
+ $('salary').value=S.salary;$('age').value=S.age;$('startAge').value=S.startAge;$('saved').value=S.saved;
+ EXP.forEach(([id])=>$('e_'+id).value=S.exp[id]);
+ $('region').value=S.region;$('custom').value=S.custom;$('fee').checked=S.fee;
+}
+
+function save(){try{localStorage.setItem('boligspar',JSON.stringify(S))}catch(e){}}
+
+function render(){
+ const r=model(S);
+ // nav
+ for(let i=1;i<=4;i++){$('s'+i).classList.toggle('on',S.step===i);const n=$('n'+i);n.toggleAttribute('aria-current',S.step===i);if(S.step===i)n.setAttribute('aria-current','step');n.classList.toggle('done',i<S.step)}
+ drawJobs();drawHomes();
+ const t=tax(S.salary);
+ $('sum1').innerHTML=`<div>Lønn per måned før skatt<b>${kr(S.salary/12)}</b></div><div>Omtrent skatt<b>${Math.round(t/S.salary*100||0)} %</b></div><div>Utbetalt per måned<b>${kr(r.net)}</b></div>`;
+ // utgifter
+ const max=Math.max(r.net,r.exp);
+ const rows=EXP.map(([id,l])=>[l,S.exp[id]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ $('expBars').innerHTML=rows.map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${v/max*100}%;background:var(--red)"></i><span class="t">${kr(v)}</span></div>`).join('')+
+  `<div class="bar" style="margin-top:6px"><strong>Til sparing</strong><i style="width:${Math.max(0,r.monthly)/max*100}%;background:var(--good)"></i><strong class="t">${kr(r.monthly)}</strong></div>`;
+ $('sum2').innerHTML=`<div>Utbetalt per måned<b>${kr(r.net)}</b></div><div>Utgifter per måned<b>${kr(r.exp)}</b></div><div>Igjen til sparing<b class="${r.monthly<=0?'neg':''}">${kr(r.monthly)}</b></div><div>Andel av lønnen du sparer<b>${Math.round(Math.max(0,r.monthly)/r.net*100)} %</b></div>`;
+ // bolig
+ $('sum3').innerHTML=`<div>Pris på boligen<b>${kr(r.pr)}</b></div><div>10 % egenkapital<b>${kr(r.pr*0.1)}</b></div>${r.fee?`<div>Dokumentavgift<b>${kr(r.fee)}</b></div>`:''}<div>Du må spare<b>${kr(r.equity)}</b></div>`;
+ if(S.step===4)result();
+ save();
+}
+
+function result(){
+ const base=model(S);
+ const ids=S.tips.filter(id=>{const t=TIPS.find(x=>x.id===id);return t&&t.ok(S)});
+ const p=withTips(ids), r=model(p);
+ const reg=regionOf(p.region)[1], hm=+p.custom?'boligen din':homeOf(p.home)[1].toLowerCase();
+ $('rLabel').textContent=isFinite(r.months)?(ids.length?'Med tiltakene dine kan du kjøpe om':'Du kan kjøpe boligen om'):'Med dagens tall';
+ $('rTime').textContent=fmtTime(r.months);
+ $('rText').innerHTML=isFinite(r.months)
+  ?`${r.wait?`Etter utdanningen sparer du i <strong>${fmtTime(r.months-r.wait)}</strong>. `:''}Da er du <strong>${ageAt(r.months)} år</strong> og har spart <strong>${kr(r.equity)}</strong> til ${hm} ${+p.custom?'':'i '+reg} til ${kr(r.pr)}.${ids.length&&isFinite(base.months)?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
+  :`Utgiftene er like store som eller større enn lønnen, så du får ikke spart noe. Prøv tiltakene under, eller gå tilbake og juster utgiftene.`;
+ // hus-illustrasjon med fyllnivå
+ const frac=isFinite(r.months)?Math.min(1,(+S.saved||0)/r.equity):0;
+ const fy=190-120*Math.max(frac,0.04);
+ $('house').innerHTML=`<defs><clipPath id="hc"><path d="M30 190 V90 L130 20 L230 90 V190Z"/></clipPath></defs>
+  <ellipse cx="130" cy="192" rx="120" ry="7" fill="var(--line)"/>
+  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="var(--bg)" stroke="var(--fjord)" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="0" y="${fy}" width="260" height="200" fill="var(--ochre)" clip-path="url(#hc)"/>
+  <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="none" stroke="var(--fjord)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M14 98 L130 12 L246 98" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="110" y="128" width="40" height="62" rx="3" fill="var(--fjord)"/>
+  <rect x="54" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/><rect x="172" y="108" width="34" height="30" fill="none" stroke="var(--fjord)" stroke-width="4"/>
+  <rect x="72" y="62" width="116" height="26" rx="13" fill="var(--bg)" stroke="var(--line)"/><text x="130" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${Math.round(frac*100)} % spart i dag</text>`;
+ // KPI
+ const loan=r.pr-r.equity+r.fee, mr=RATE_LOAN/12, n=YEARS_LOAN*12;
+ const pay=loan*mr/(1-(1+mr)**-n);
+ $('kpis').innerHTML=`<div>Boligpris<b>${kr(r.pr)}</b></div><div>Du må spare<b>${kr(r.equity)}</b></div><div>Du sparer per måned<b>${kr(r.monthly)}</b></div><div>Boliglån<b>${kr(loan)}</b></div><div>Lån per måned etterpå<b>ca. ${kr(pay)}</b></div>`;
+ // advarsel om gjeldsgrad
+ const need=r.pr*0.9;
+ $('warn').innerHTML=need>r.loanCap
+  ?`<div class="warn"><strong>Banken låner deg maks fem ganger årslønnen, altså ${kr(r.loanCap)}.</strong>Med 10 % egenkapital må du låne ${kr(need)}. Derfor må du spare ${kr(r.pr-r.loanCap)} i stedet for ${kr(r.pr*0.1)}. Det er en av de største grunnene til at det tar lang tid.</div>`
+  :(pay>r.net*0.45?`<div class="warn"><strong>Lånet blir tungt å betjene.</strong>Lånet vil koste ca. ${kr(pay)} i måneden, som er ${Math.round(pay/r.net*100)} % av det du får utbetalt. Banken sjekker også at du tåler at renten stiger med 3 prosentpoeng.</div>`:'');
+ // tidslinje
+ const total=isFinite(r.months)?r.months:Math.max(r.wait,12);
+ const w=r.wait/Math.max(total,1)*100;
+ $('timeline').innerHTML=`<div class="track"></div>
+  ${r.wait?`<div class="seg" style="left:0;width:${w}%;background:var(--soft)"></div>`:''}
+  <div class="seg" style="left:${w}%;width:${isFinite(r.months)?100-w:0}%;background:var(--ochre)"></div>
+  <div class="mk" style="left:0;transform:none;text-align:left">I dag, ${S.age} år</div>
+  ${r.wait&&w>22?`<div class="mk b" style="left:${w/2}%">Utdanning, ${S.startAge-S.age} år</div>`:''}
+  ${isFinite(r.months)?`<div class="mk b" style="left:100%;transform:translateX(-100%);text-align:right">Sparing, ${fmtTime(r.months-r.wait)}</div>`:''}`;
+ chart(r);
+ // tips
+ const shown=TIPS.filter(t=>t.ok(S));
+ const gains=shown.map(t=>{const m=model(withTips([t.id])).months;return isFinite(base.months)?(isFinite(m)?base.months-m:0):(isFinite(m)?-1:0)});
+ $('tips').innerHTML=shown.map((t,i)=>{const g=gains[i];const label=g<0?'Gjør det mulig':g>0?`${fmtTime(g)} raskere`:'Liten effekt';
+  return `<label class="tip"><input type="checkbox" data-t="${t.id}" id="t_${t.id}" ${ids.includes(t.id)?'checked':''}><strong>${t.t}</strong><span class="gain" style="${g===0?'color:var(--soft)':''}">${label}</span><small>${t.d(S)}</small></label>`}).join('');
+}
+
+function chart(r){
+ const svg=$('chart'),W=svg.clientWidth||600,H=240,pl=64,pr=14,pt=16,pb=30;
+ const pts=r.pts,mx=Math.max(pts[pts.length-1][0],12),my=Math.max(r.equity*1.1,pts[pts.length-1][1]);
+ const X=m=>pl+m/mx*(W-pl-pr),Y=v=>pt+(1-v/my)*(H-pt-pb);
+ const line=pts.map(([m,v],i)=>`${i?'L':'M'}${X(m).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+ const yt=[0,r.equity/2,r.equity];
+ const yrs=Math.ceil(mx/12),step=yrs>12?4:yrs>6?2:1;
+ let xt='';for(let y=0;y<=yrs;y+=step){const m=y*12;if(m<=mx)xt+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--soft)">${S.age+y} år</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=yt.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v>=1e6?(v/1e6).toFixed(1)+' mill':Math.round(v/1000)+' k'}</text>`).join('')
+  +`<line x1="${pl}" x2="${W-pr}" y1="${Y(r.equity)}" y2="${Y(r.equity)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>`
+  +`<text x="${W-pr}" y="${Y(r.equity)-8}" text-anchor="end" font-size="13" font-weight="700" fill="var(--red)">Målet: ${kr(r.equity)}</text>`
+  +`<path d="${line} L${X(pts[pts.length-1][0])} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="var(--ochre)" opacity=".3"/>`
+  +`<path d="${line}" fill="none" stroke="var(--ochre)" stroke-width="3"/>`+xt;
+}
+const ro=new ResizeObserver(()=>{if(S.step===4)chart(model(withTips(S.tips)))});ro.observe($('chart'));
+
+// Hendelser
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-t]');if(!b)return;
+ if(b.dataset.c){S.cat=b.dataset.c;render()}
+ else if(b.dataset.j){const j=JOBS.find(x=>x[1]===b.dataset.j);S.job=j[1];S.salary=j[2];S.startAge=Math.max(j[3],S.age);fill();render()}
+ else if(b.dataset.h){S.home=b.dataset.h;S.custom='';fill();render()}
+ else if(b.dataset.s||b.dataset.go){S.step=+(b.dataset.s||b.dataset.go);render();scrollTo({top:document.querySelector('main').offsetTop-10,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ else if(b.id==='reset'){S=structuredClone(DEF);fill();render()}
+});
+document.addEventListener('input',e=>{
+ const el=e.target,v=el.value;
+ if(el.dataset.e)S.exp[el.dataset.e]=Math.max(0,+v||0);
+ else if(el.dataset.t){S.tips=[...document.querySelectorAll('[data-t]:checked')].map(x=>x.dataset.t)}
+ else if(['salary','age','startAge','saved'].includes(el.id))S[el.id]=Math.max(0,+v||0);
+ else if(el.id==='region')S.region=v;
+ else if(el.id==='custom')S.custom=v;
+ else if(el.id==='fee')S.fee=el.checked;
+ else return;
+ render();
+});
+document.addEventListener('change',e=>{if(e.target.id==='region'||e.target.id==='fee'){e.target.id==='region'?S.region=e.target.value:S.fee=e.target.checked;render()}});
+
+window.claude?.hot?.snapshot(()=>S);
+const start=d=>{if(d&&d.exp)S=Object.assign(structuredClone(DEF),d);fill();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
