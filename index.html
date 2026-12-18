@@ -717,8 +717,8 @@ function render(){
   `<div class="bar" style="margin-top:6px"><strong>Til sparing</strong><i style="width:${Math.max(0,r.monthly)/max*100}%;background:var(--good)"></i><strong class="t">${kr(r.monthly)}</strong></div>`;
  const gs=g=>g==='ann'?othersSum(S):EXP.filter(e=>e[4]===g).reduce((a,e)=>a+(+S.exp[e[0]]||0),0);
  const order=[...GROUPS,'ann'], GN={bo:'Bo',mat:'Mat og hverdag',tr:'Transport',fri:'Fritid',ann:'Annet'};
- order.forEach((g,i)=>{const done=order.slice(0,i+1).reduce((a,x)=>a+gs(x),0)+lm,left=r.net-done,last=g==='ann';
-  $('m_'+g).innerHTML=`<div>${GN[g]} per måned<b>${kr(gs(g))}</b></div><div>Utgifter så langt${lm?', med studielån':''}<b>${kr(done)}</b></div><div>${last?'Igjen til sparing':'Igjen av lønnen'}<b class="${left<=0?'neg':''}">${kr(left)}</b></div>${last?`<div>Andel av lønnen du sparer<b>${Math.round(Math.max(0,left)/r.net*100)} %</b></div>`:''}`});
+ order.forEach((g,i)=>{const last=g==='ann',done=last?expSum(S):order.slice(0,i+1).reduce((a,x)=>a+gs(x),0)+lm,left=r.net-done;
+  $('m_'+g).innerHTML=`<div>${GN[g]} per måned<b>${kr(gs(g))}</b></div><div>${last?'Alle utgifter'+(tripsMonth(S)?', med reiser':''):'Utgifter så langt'+(lm?', med studielån':'')}<b>${kr(done)}</b></div><div>${left<0?'Du bruker mer enn du tjener':last?'Igjen til sparing':'Igjen av lønnen'}<b class="${left<=0?'neg':''}">${kr(left)}</b></div>${last?`<div>Andel av lønnen du sparer<b>${Math.round(Math.max(0,left)/r.net*100)} %</b></div>`:''}`});
  $('sum3').innerHTML=`<div>Pris på boligen<b>${kr(r.pr)}</b></div><div>10 % egenkapital<b>${kr(r.pr*0.1)}</b></div>${r.fee?`<div>Dokumentavgift<b>${kr(r.fee)}</b></div>`:''}<div>Du må spare<b>${kr(r.equity)}</b></div>`;
  if(S.step===6){$('bud6').innerHTML=budget(S);drawOthers()}
  if(S.step===7)drawTrips();
@@ -782,7 +782,7 @@ function result(){
  $('rTime').textContent=isFinite(r.months)?(r.months?fmtTime(r.months):'Nå'):'Får ikke spart';
  $('rText').innerHTML=isFinite(r.months)
   ?`Da er du <strong>${ageStr(r.months)}</strong> og har spart <strong>${kr(r.equity-tripsOnce(p))}</strong>${+p.saved?` (du startet med ${kr(p.saved)})`:''} til ${hm}${+p.custom?'':' i '+reg}.${tripsOnce(p)?` I tillegg har du spart ${kr(tripsOnce(p))} til reiser og kjøp.`:''}${r.wait?(r.months===r.wait?' Du har nok egenkapital allerede, men du trenger fast jobb for å få boliglån.':` Du sparer i ${fmtTime(r.months-r.wait)} etter at du begynner å jobbe.`):''}${ids.length&&isFinite(base.months)&&base.months>r.months?` Det er <strong style="color:var(--good)">${fmtTime(base.months-r.months)} raskere</strong> enn uten tiltak.`:''}`
-  :`Utgiftene er like store som eller større enn lønnen. Dra i glidebryterne eller prøv tiltakene under.`;
+  :`Du bruker <strong style="color:var(--red)">${kr(-r.monthly)}</strong> mer enn du tjener hver måned, så du får ikke spart noe. Dra ned «Andre utgifter» eller husleien, øk lønnen, eller prøv tiltakene under.`;
  const frac=Math.min(1,r.equity/r.pr), fy=190-170*frac;
  $('house').innerHTML=`<defs><clipPath id="hc"><path d="M30 190 V90 L130 20 L230 90 V190Z"/></clipPath></defs>
   <path d="M30 190 V90 L130 20 L230 90 V190Z" fill="#fff" stroke="var(--fjord)" stroke-width="6" stroke-linejoin="round"/>
@@ -792,7 +792,7 @@ function result(){
   <rect x="110" y="128" width="40" height="62" rx="3" fill="var(--fjord)"/>
   <text x="130" y="100" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${Math.round(frac*100)} %</text>`;
  const loan=r.pr-r.equity+r.fee, mr=RATE_LOAN/12, n=YEARS_LOAN*12, pay=loan*mr/(1-(1+mr)**-n);
- $('kpis').innerHTML=`<div>Boligpris<b>${kr(r.pr)}</b></div><div>Du må spare<b>${kr(r.equity)}</b></div><div>Du sparer i måneden<b>${kr(r.monthly)}</b></div><div>Lånet koster i måneden<b>ca. ${kr(pay)}</b></div>`;
+ $('kpis').innerHTML=`<div>Boligpris<b>${kr(r.pr)}</b></div><div>Du må spare<b>${kr(r.equity)}</b></div>${r.monthly<0?`<div>Du mangler i måneden<b style="color:var(--red)">${kr(-r.monthly)}</b></div>`:`<div>Du sparer i måneden<b>${kr(r.monthly)}</b></div>`}<div>Lånet koster i måneden<b>ca. ${kr(pay)}</b></div>`;
  const need=r.pr*0.9;
  $('warn').innerHTML=need>r.loanCap
   ?`<div class="warn"><strong>Banken låner deg maks ${kr(r.loanCap)}.</strong>Det er fem ganger årslønnen${+p.debt?', minus studiegjelden':''}. Derfor må du spare ${kr(r.pr-r.loanCap)} i stedet for ${kr(r.pr*0.1)}.</div>`
@@ -800,6 +800,7 @@ function result(){
  // live kontroller
  const oth=expSum(S)-(+S.exp.rent||0)-loanMonth(+S.debt||0);
  const set=(id,v,o,txt)=>{const e=$(id);if(document.activeElement!==e)e.value=v;$(o).textContent=txt};
+ $('lvSal').max=Math.max(1300000,Math.ceil(S.salary/100000)*100000);$('lvRent').max=Math.max(20000,Math.ceil(S.exp.rent/5000)*5000);$('lvOth').max=Math.max(40000,Math.ceil(oth/10000)*10000);
  set('lvSal',S.salary,'oSal',kr(S.salary));
  set('lvRent',S.exp.rent,'oRent',kr(S.exp.rent));
  set('lvOth',Math.round(oth),'oOth',kr(Math.round(oth/50)*50));
@@ -811,9 +812,9 @@ function result(){
  $('lvHome').innerHTML=HOMES.map(h=>`<button data-h="${h[0]}" aria-pressed="${S.home===h[0]&&!(+S.custom)}">${h[1]}</button>`).join('');
  // tiltak
  const shown=TIPS.filter(t=>t.ok(S));
- const gains=shown.map(t=>{const m=model(withTips([t.id])).months;return isFinite(base.months)?(isFinite(m)?base.months-m:0):(isFinite(m)?-1:0)});
- $('tips').innerHTML=shown.map((t,i)=>{const g=gains[i];const label=g<0?'Gjør det mulig':g>0?`${fmtTime(g)} raskere`:'Liten effekt';
-  return `<label class="tip"><input type="checkbox" data-t="${t.id}" id="t_${t.id}" ${ids.includes(t.id)?'checked':''}><strong>${t.t}</strong><span class="gain" style="${g===0?'color:var(--soft)':''}">${label}</span><small>${t.d(S)}</small></label>`}).join('');
+ const gains=shown.map(t=>{const tm=model(withTips([t.id])),m=tm.months;return isFinite(base.months)?(isFinite(m)?base.months-m:0):(isFinite(m)?-1:{kr:tm.monthly-base.monthly})});
+ $('tips').innerHTML=shown.map((t,i)=>{const g=gains[i];const label=typeof g==='object'?(g.kr>1?`+${kr(g.kr)}/mnd`:'Hjelper ikke nå'):g<0?'Gjør det mulig':g>0?`${fmtTime(g)} raskere`:'Liten effekt';
+  return `<label class="tip"><input type="checkbox" data-t="${t.id}" id="t_${t.id}" ${ids.includes(t.id)?'checked':''}><strong>${t.t}</strong><span class="gain" style="${g===0||(typeof g==='object'&&g.kr<=1)?'color:var(--soft)':''}">${label}</span><small>${t.d(S)}</small></label>`}).join('');
  timeline(r);
  chart(r);
  $('budLead').textContent=`Du får utbetalt ${kr(r.net)} i måneden etter skatt.${ids.length?' Tiltakene du har krysset av er tatt med.':''}`;
@@ -825,20 +826,20 @@ function timeline(r){
  const ages=[...new Set([S.age,18,20,22,25,30].filter(a=>a>=S.age&&a<=40))].sort((a,b)=>a-b);
  const tA=S.tlA==='job'||S.tlA==null?S.startAge:Math.max(S.age,+S.tlA);
  const amts=[3000,5000,10000,15000,20000];
- const tM=S.tlM==='mine'||S.tlM==null?mine:+S.tlM;
+ const useMine=S.tlM==='mine'||S.tlM==null, noSave=mine<=0&&useMine, tM=noSave?5000:useMine?mine:+S.tlM;
  $('tlReg').textContent=regionOf(S.region)[1].replace(/ \(.*\)$/,'').toLowerCase().replace(/^stavanger/,'Stavanger').replace(/^oslo/,'Oslo').replace(/^bergen/,'Bergen').replace(/^jæren/,'Jæren').replace(/^sandnes/,'Sandnes').replace(/^sola/,'Sola').replace(/^randaberg/,'Randaberg');
  $('tlA').innerHTML=[`<button data-ta="job" aria-pressed="${S.tlA==='job'||S.tlA==null}">Når jeg får jobb (${S.startAge})</button>`,...ages.map(a=>`<button data-ta="${a}" aria-pressed="${String(S.tlA)===String(a)}">${a===S.age?'Nå, '+a:a} år</button>`)].join('');
- $('tlM').innerHTML=[`<button data-tm="mine" aria-pressed="${S.tlM==='mine'||S.tlM==null}">Det jeg sparer (${mine.toLocaleString('nb-NO')} kr)</button>`,...amts.map(a=>`<button data-tm="${a}" aria-pressed="${String(S.tlM)===String(a)}">${a.toLocaleString('nb-NO')} kr</button>`)].join('');
+ $('tlM').innerHTML=[`<button data-tm="mine" aria-pressed="${useMine&&!noSave}">Det jeg sparer (${mine.toLocaleString('nb-NO')} kr)</button>`,...amts.map(a=>`<button data-tm="${a}" aria-pressed="${String(S.tlM)===String(a)||(noSave&&a===5000)}">${a.toLocaleString('nb-NO')} kr</button>`)].join('');
  const res=HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),tM,savedAt(tA));return [h,n,Math.max(tA+n/12,S.startAge)]});
  const fin=res.filter(x=>isFinite(x[1]));
  const maxA=Math.max(tA+2,...fin.map(x=>x[2]));
  const span=maxA-tA, pos=a=>(a-tA)/span*100;
  const sel=res.find(x=>x[0][0]===S.home)||res[1];
- $('tlSay').innerHTML=isFinite(sel[1])?`Begynner du å spare <strong>${tM.toLocaleString('nb-NO')} kr i måneden som ${tA}-åring</strong>, kan du kjøpe ${sel[0][1].toLowerCase()} når du er <strong style="color:var(--red)">${Math.floor(sel[2])} år</strong>.`:`Med ${tM.toLocaleString('nb-NO')} kr i måneden når du ikke målet for ${sel[0][1].toLowerCase()}.`;
+ $('tlSay').innerHTML=(noSave?'Akkurat nå har du ingenting igjen å spare, så eksempelet viser 5 000 kr i måneden. ':'')+(isFinite(sel[1])?`Begynner du å spare <strong>${tM.toLocaleString('nb-NO')} kr i måneden som ${tA}-åring</strong>, kan du kjøpe ${sel[0][1].toLowerCase()} når du er <strong style="color:var(--red)">${Math.floor(sel[2])} år</strong>.`:`Med ${tM.toLocaleString('nb-NO')} kr i måneden når du ikke målet for ${sel[0][1].toLowerCase()}.`);
  const cols=['#7cc8f2','#5fd3a0','#ffcf5c','#ffa47e','#f7a8c8'];
  $('tl').innerHTML=res.map(([h,n,a],i)=>{const w=isFinite(n)?pos(a):100,lab=isFinite(n)?`${Math.floor(a)} år`:'Over 60 år',inside=w>45;
   return `<div class="tlrow"><span style="${h[0]===S.home?'font-weight:800':''}">${h[1]}</span><div class="tltrack"><div class="tlbar" style="left:0;width:${Math.max(w,2)}%;background:${cols[i]}${h[0]===S.home?';box-shadow:inset 0 0 0 3px var(--fjord)':''}"></div><span class="tllab" style="${inside?`right:${100-w}%`:`left:${w}%`}">${lab}${isFinite(n)?` <span style="font-weight:500;color:var(--soft);margin-left:6px">${kr(goalFor(h[0]))}</span>`:''}</span></div></div>`}).join('')
-  +`<div class="tlaxis">${[0,.25,.5,.75,1].map(f=>`<span style="left:${f*100}%">${Math.round(tA+f*span)}</span>`).join('')}</div>`;
+  +`<div class="tlaxis">${(()=>{const st=Math.max(1,Math.ceil(span/5)),t=[];for(let y=Math.ceil(tA);y<=maxA+1e-9;y+=st)t.push(y);return t.map(y=>`<span style="left:${pos(y)}%">${y}</span>`).join('')})()}</div>`;
  const rows=[...new Set([mine,...amts])].filter(x=>x>0).sort((a,b)=>a-b);
  const shade=y=>y<=3?'#c9f2df':y<=6?'#fff0b3':y<=10?'#ffd9c7':'#e7e9ee';
  $('mx').innerHTML=`<thead><tr><th>Sparer i måneden</th>${HOMES.map(h=>`<th>${h[1]}<br><span style="font-weight:500;color:var(--soft)">${mkr(priceFor(S.region,h[0]))}</span></th>`).join('')}</tr></thead><tbody>${rows.map(m=>`<tr class="${m===mine?'mine':''}"><th>${m.toLocaleString('nb-NO')} kr${m===mine?' (deg)':''}</th>${HOMES.map(h=>{const n=monthsTo(goalFor(h[0]),m,savedAt(tA));const me=m===tM&&h[0]===S.home;return `<td class="${me?'me':''}" style="background:${isFinite(n)?shade(n/12):'#e7e9ee'}">${isFinite(n)?Math.floor(Math.max(tA+n/12,S.startAge))+' år':'–'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
